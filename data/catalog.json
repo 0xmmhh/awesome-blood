@@ -1981,6 +1981,18 @@
       "stars_delta": 0
     },
     {
+      "name": "bloodfetch",
+      "slug": "0xmmhh/bloodfetch",
+      "category": "cli-tui",
+      "description": "Terminal snapshot of a local Git repository (onefetch-style): HEAD, commits, contributors, files, language shares and 30-day activity beside a block logo, written in Blood.",
+      "stars": 1,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false,
+      "toolchain": "",
+      "stars_delta": 0
+    },
+    {
       "name": "blood-ts-mode",
       "slug": "GodJeam/blood-ts-mode",
       "category": "editors-packaging",

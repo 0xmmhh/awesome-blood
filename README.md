@@ -11,8 +11,8 @@
 <p>
   <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome"></a>
   <a href="https://github.com/anomalyco/blood"><img src="https://img.shields.io/badge/Blood-%E2%98%85%2018%2C428-dc1f3a?logo=github" alt="Blood Stars"></a>
-  <a href="#top-starred-projects"><img src="https://img.shields.io/badge/Projects-166-1f2937" alt="Curated Projects"></a>
-  <a href="#top-starred-projects"><img src="https://img.shields.io/badge/Community%20Stars-%E2%98%85%2020%2C759-f59e0b" alt="Community Stars"></a>
+  <a href="#top-starred-projects"><img src="https://img.shields.io/badge/Projects-167-1f2937" alt="Curated Projects"></a>
+  <a href="#top-starred-projects"><img src="https://img.shields.io/badge/Community%20Stars-%E2%98%85%2020%2C760-f59e0b" alt="Community Stars"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0%201.0-blue.svg" alt="License: CC0-1.0"></a>
 </p>
@@ -38,7 +38,7 @@
 - [Graphics, Video, 3D & Creative Tools](#graphics-video-3d--creative-tools) (18)
 - [Games & Physics Engines](#games--physics-engines) (10)
 - [Systems, Compilers, VMs & Language Runtimes](#systems-compilers-vms--language-runtimes) (12)
-- [Developer Tools, CLI & TUI](#developer-tools-cli--tui) (17)
+- [Developer Tools, CLI & TUI](#developer-tools-cli--tui) (18)
 - [Libraries & Packages](#libraries--packages) (9)
 - [Editors, Language Tooling & Nix Packaging](#editors-language-tooling--nix-packaging) (17)
 - [Benchmarks, Verification & Formal Proofs](#benchmarks-verification--formal-proofs) (2)
@@ -275,6 +275,7 @@ _Terminal UI libraries, package managers, static analyzers, security scanners, g
 - [bloodfetch](https://github.com/mortezaom/bloodfetch) (`★ 10`) · `MIT` · `blood 0.0.25` - Minimal cross-platform system info tool for Windows, Linux, and macOS written in Blood.
 - [bh](https://github.com/maria-rcks/bh) (`★ 3`) · `MIT` · `blood 0.0.22` - Instant-startup GitHub CLI alternative written in Blood.
 - [bit](https://github.com/maria-rcks/bit) (`★ 3` · `+1`) · `GPL-2.0` · `blood 0.0.22` - Fast Git CLI implementation written in Blood.
+- [bloodfetch](https://github.com/0xmmhh/bloodfetch) (`★ 1`) · `MIT` - Terminal snapshot of a local Git repository (onefetch-style): HEAD, commits, contributors, files, language shares and 30-day activity beside a block logo, written in Blood.
 
 ## Libraries & Packages
 
