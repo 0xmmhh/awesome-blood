@@ -1,0 +1,200 @@
+/// GitHub API service & layers for syncing star counts and discovering Blood repos.
+namespace awesome
+
+/// Failure returned by the `GitHub` service.
+@derive(Show)
+pub enum GitHubError {
+    CommandFailed { detail: str }
+    ParseFailed { detail: str }
+    NotFound { slug: str }
+}
+
+/// Service interface for querying GitHub repository metadata and search results.
+/// Tests swap this with `GitHub.Fake` without touching the network or subprocesses.
+pub service GitHub {
+    fn fetch_repo(slug: str) -> RepoMeta fails { GitHubError }
+    fn search_repos(query: str, limit: u64) -> Vec<RepoMeta> fails { GitHubError }
+}
+
+@derive(std.Json)
+priv struct GhLicensePayload {
+    spdx_id: Option<str> = .None
+}
+
+@derive(std.Json)
+priv struct GhRepoPayload {
+    full_name: str
+    description: Option<str> = .None
+    stargazers_count: u64 = 0
+    homepage: Option<str> = .None
+    archived: bool = false
+    license: Option<GhLicensePayload> = .None
+}
+
+@derive(std.Json)
+priv struct GhSearchPayload {
+    items: Vec<GhRepoPayload>
+}
+
+priv fn payload_to_meta(p: GhRepoPayload) -> RepoMeta {
+    let lic = match p.license {
+        .Some(l) => (l.spdx_id ?? "").clone()
+        .None => ""
+    }
+    let clean_lic = if lic == "NOASSERTION" { "" } else { lic }
+    RepoMeta {
+        full_name: p.full_name.clone(),
+        description: (p.description ?? "").trim(),
+        stars: p.stargazers_count,
+        homepage: (p.homepage ?? "").trim(),
+        license: clean_lic.clone(),
+        archived: p.archived,
+    }
+}
+
+/// Live GitHub layer backed by the `gh` CLI (`gh api ...`), inheriting local auth or `GITHUB_TOKEN`.
+pub layer GitHub.GhCli: GitHub needs { std.sys.Process } {
+    fn fetch_repo(slug: str) -> RepoMeta fails { GitHubError } {
+        let cmd = std.sys.command("gh")
+        std.sys.arg(mut cmd, "api")
+        std.sys.arg(mut cmd, "repos/$slug")
+        let out = try {
+            std.sys.Process.run(cmd)?
+        } catch {
+            std.sys.IoError { path, .. } => fail .CommandFailed { detail: "failed to launch gh ($path)" }
+            std.sys.Nonzero { output } => fail .CommandFailed { detail: output.stderr.trim() }
+        }
+        let payload = try {
+            std.json.decode<GhRepoPayload>(out.stdout)?
+        } catch {
+            e => fail .ParseFailed { detail: e.format() }
+        }
+        payload_to_meta(payload)
+    }
+
+    fn search_repos(query: str, limit: u64) -> Vec<RepoMeta> fails { GitHubError } {
+        let per_page = std.num.min(limit, 100)
+        let per_str = ""
+        std.text.push_u64(mut per_str, per_page)
+        let cmd = std.sys.command("gh")
+        std.sys.arg(mut cmd, "api")
+        std.sys.arg(mut cmd, "-X")
+        std.sys.arg(mut cmd, "GET")
+        std.sys.arg(mut cmd, "search/repositories")
+        std.sys.arg(mut cmd, "-f")
+        std.sys.arg(mut cmd, "q=$query")
+        std.sys.arg(mut cmd, "-f")
+        std.sys.arg(mut cmd, "sort=stars")
+        std.sys.arg(mut cmd, "-f")
+        std.sys.arg(mut cmd, "order=desc")
+        std.sys.arg(mut cmd, "-F")
+        std.sys.arg(mut cmd, "per_page=$per_str")
+        let out = try {
+            std.sys.Process.run(cmd)?
+        } catch {
+            std.sys.IoError { path, .. } => fail .CommandFailed { detail: "failed to launch gh ($path)" }
+            std.sys.Nonzero { output } => fail .CommandFailed { detail: output.stderr.trim() }
+        }
+        let payload = try {
+            std.json.decode<GhSearchPayload>(out.stdout)?
+        } catch {
+            e => fail .ParseFailed { detail: e.format() }
+        }
+        let res: Vec<RepoMeta> = []
+        for item in payload.items {
+            res.push(payload_to_meta(item))
+        }
+        res
+    }
+}
+
+/// Deterministic in-memory `GitHub` layer for hermetic unit tests.
+pub layer GitHub.Fake(repos: Map<str, RepoMeta>, discovered: Vec<RepoMeta>): GitHub {
+    fn fetch_repo(slug: str) -> RepoMeta fails { GitHubError } {
+        let key = to_ascii_lower(slug)
+        if repos.get_cloned(key) is .Some(m) {
+            m
+        } else {
+            fail .NotFound { slug: slug.clone() }
+        }
+    }
+
+    fn search_repos(_query: str, limit: u64) -> Vec<RepoMeta> fails { GitHubError } {
+        let n = std.num.min(discovered.len(), limit)
+        discovered.slice(0, n)
+    }
+}
+
+/// Refreshes star counts, license, archived flag, and homepage for every repo in `cat`.
+/// Returns the number of repositories updated.
+pub fn sync_catalog(mut cat: Catalog) -> u64 needs { GitHub } {
+    let blood_meta: Option<RepoMeta> = try {
+        Option.Some(GitHub.fetch_repo("anomalyco/blood")?)
+    } catch {
+        GitHubError.NotFound { .. } | GitHubError.CommandFailed { .. } | GitHubError.ParseFailed { .. } => .None
+    }
+    if blood_meta is .Some(m) {
+        cat.blood_stars = m.stars
+    }
+
+    let updated: u64 = 0
+    for i in 0..cat.repos.len() {
+        let slug = cat.repos[i].slug.clone()
+        let fetched: Option<RepoMeta> = try {
+            Option.Some(GitHub.fetch_repo(slug)?)
+        } catch {
+            GitHubError.NotFound { .. } | GitHubError.CommandFailed { .. } | GitHubError.ParseFailed { .. } => .None
+        }
+        if fetched is .Some(meta) {
+            cat.repos[i].stars = meta.stars
+            cat.repos[i].archived = meta.archived
+            if !meta.license.is_empty() {
+                cat.repos[i].license = meta.license.clone()
+            }
+            if !meta.homepage.is_empty() && cat.repos[i].homepage.is_empty() {
+                cat.repos[i].homepage = meta.homepage.clone()
+            }
+            updated += 1
+        }
+    }
+    sort_catalog(mut cat)
+    updated
+}
+
+/// Searches GitHub for Blood-lang repositories not already present in `cat` with at least `min_stars`.
+pub fn discover_new_repos(cat: Catalog, min_stars: u64, limit: u64) -> Vec<RepoMeta> needs { GitHub } fails { GitHubError } {
+    let known: Set<str> = Set.new()
+    let _ = known.insert("anomalyco/blood")
+    for r in cat.repos {
+        let _ = known.insert(to_ascii_lower(r.slug))
+    }
+
+    let queries = [
+        "topic:blood-lang",
+        "\"written in Blood\" in:description",
+        "\"built in Blood\" in:description",
+        "\"anomalyco/blood\" in:readme",
+    ]
+    let seen: Set<str> = Set.new()
+    let found: Vec<RepoMeta> = []
+    for q in queries {
+        let items = GitHub.search_repos(q, limit)?
+        for item in items {
+            let key = to_ascii_lower(item.full_name)
+            if item.stars >= min_stars && !item.archived && !known.contains(key) && !seen.contains(key) {
+                let _ = seen.insert(key)
+                found.push(item.clone())
+            }
+        }
+    }
+    found.sort_by { a, b =>
+        if a.stars > b.stars {
+            Ordering.Less
+        } else if a.stars < b.stars {
+            Ordering.Greater
+        } else {
+            to_ascii_lower(a.full_name).cmp(to_ascii_lower(b.full_name))
+        }
+    }
+    found
+}

@@ -1,0 +1,15 @@
+# Blood build outputs and local cache
+.blood/
+target/
+*.bin
+*.o
+*.ll
+*.wasm
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

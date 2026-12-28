@@ -1,0 +1,185 @@
+/// Catalog and Awesome-list lint validation written in pure Blood.
+namespace awesome
+
+/// A single validation problem found in `data/catalog.json` or `README.md`.
+@derive(Eq, Show)
+pub struct Issue {
+    pub code: str
+    pub subject: str
+    pub message: str
+}
+
+/// Checks whether `slug` has the form `owner/repo` with valid GitHub characters.
+pub fn is_valid_slug(slug: str) -> bool {
+    let parts = slug.split("/")
+    if parts.len() != 2 {
+        return false
+    }
+    let owner = parts[0].clone()
+    let repo = parts[1].clone()
+    if owner.is_empty() || repo.is_empty() {
+        return false
+    }
+    is_slug_part(owner) && is_slug_part(repo)
+}
+
+priv fn is_slug_part(part: str) -> bool {
+    for i in 0..part.len() {
+        let b = part.byte(i)
+        let ok = (b >= 'a' && b <= 'z')
+            || (b >= 'A' && b <= 'Z')
+            || (b >= '0' && b <= '9')
+            || b == '-'
+            || b == '_'
+            || b == '.'
+        if !ok {
+            return false
+        }
+    }
+    true
+}
+
+/// Validates a `Catalog` against Awesome-list quality and consistency rules.
+pub fn validate_catalog(cat: Catalog) -> Vec<Issue> {
+    let issues: Vec<Issue> = []
+
+    if cat.updated_at.trim().is_empty() {
+        issues.push(Issue {
+            code: "missing_updated_at",
+            subject: "catalog",
+            message: "updated_at timestamp must not be empty",
+        })
+    }
+
+    // Validate categories and collect known IDs
+    let cat_ids: Set<str> = Set.new()
+    for c in cat.categories {
+        if c.id.trim().is_empty() || c.title.trim().is_empty() {
+            issues.push(Issue {
+                code: "invalid_category",
+                subject: c.id.clone(),
+                message: "category id and title must not be empty",
+            })
+        } else if !cat_ids.insert(c.id.clone()) {
+            issues.push(Issue {
+                code: "duplicate_category",
+                subject: c.id.clone(),
+                message: "duplicate category id",
+            })
+        }
+    }
+
+    // Validate official links
+    for o in cat.official {
+        if o.name.trim().is_empty() || !o.url.starts_with("https://") {
+            issues.push(Issue {
+                code: "invalid_official_link",
+                subject: o.name.clone(),
+                message: "official link must have a name and https:// URL",
+            })
+        }
+        if !o.description.ends_with(".") {
+            issues.push(Issue {
+                code: "missing_period",
+                subject: o.name.clone(),
+                message: "official link description must end with a period",
+            })
+        }
+    }
+
+    // Validate repositories
+    let seen_slugs: Set<str> = Set.new()
+    for r in cat.repos {
+        if r.name.trim().is_empty() {
+            issues.push(Issue {
+                code: "empty_name",
+                subject: r.slug.clone(),
+                message: "repository name must not be empty",
+            })
+        }
+        if !is_valid_slug(r.slug) {
+            issues.push(Issue {
+                code: "invalid_slug",
+                subject: r.slug.clone(),
+                message: "slug must be in valid owner/repo format",
+            })
+        }
+        let lower_slug = to_ascii_lower(r.slug)
+        if !seen_slugs.insert(lower_slug) {
+            issues.push(Issue {
+                code: "duplicate_repo",
+                subject: r.slug.clone(),
+                message: "duplicate repository slug in catalog",
+            })
+        }
+        if !cat_ids.contains(r.category) {
+            issues.push(Issue {
+                code: "unknown_category",
+                subject: r.slug.clone(),
+                message: "unknown category '${r.category}'",
+            })
+        }
+        let desc = r.description.trim()
+        if desc.is_empty() {
+            issues.push(Issue {
+                code: "empty_description",
+                subject: r.slug.clone(),
+                message: "repository description must not be empty",
+            })
+        } else if !desc.ends_with(".") {
+            issues.push(Issue {
+                code: "missing_period",
+                subject: r.slug.clone(),
+                message: "awesome-list description must end with a period",
+            })
+        }
+        if !r.homepage.is_empty() && !r.homepage.starts_with("https://") && !r.homepage.starts_with("http://") {
+            issues.push(Issue {
+                code: "invalid_homepage",
+                subject: r.slug.clone(),
+                message: "homepage URL must start with http:// or https://",
+            })
+        }
+    }
+
+    // Ensure catalog is sorted by stars descending
+    if cat.repos.len() > 1 {
+        for i in 1..cat.repos.len() {
+            let prev = cat.repos[i - 1].clone()
+            let cur = cat.repos[i].clone()
+            if compare_repos_by_stars(prev, cur) is .Greater {
+                issues.push(Issue {
+                    code: "unsorted_catalog",
+                    subject: cur.slug.clone(),
+                    message: "catalog is not sorted by stars descending (run `blood run -- render` or `sync`)",
+                })
+                break
+            }
+        }
+    }
+
+    issues
+}
+
+/// Verifies that the `README.md` file on disk matches `render_readme(cat)`.
+pub fn check_readme_matches(cat: Catalog, readme_path: str) -> Vec<Issue> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let issues: Vec<Issue> = []
+    let expected = render_readme(cat)
+    if !std.sys.Fs.exists(readme_path)? {
+        issues.push(Issue {
+            code: "missing_readme",
+            subject: readme_path.clone(),
+            message: "README file does not exist; run `blood run -- render`",
+        })
+        return issues
+    }
+    let actual = std.sys.Fs.read_text(readme_path)?
+    if actual != expected {
+        issues.push(Issue {
+            code: "stale_readme",
+            subject: readme_path.clone(),
+            message: "README.md is out of sync with catalog; run `blood run -- render`",
+        })
+    }
+    issues
+}

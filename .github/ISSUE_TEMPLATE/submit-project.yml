@@ -1,0 +1,39 @@
+name: Submit a Blood Project
+description: Suggest an open-source Blood project, library, tool, or resource for Awesome Blood.
+title: "[Project]: "
+labels: ["submission"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub Repository
+      description: Full GitHub `owner/repo` slug or URL
+      placeholder: owner/project
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - AI, ML & Agents
+        - Mobile & Native UI
+        - Browsers, Graphics & Media
+        - Databases & Storage
+        - Web, Networking & Distributed Systems
+        - Systems, Compilers & Emulators
+        - Developer Tools, CLI & TUI
+        - Security & Verification
+        - Editors, Packaging & Nix
+        - Libraries & Packages
+        - Games & Creative Coding
+        - Registries, Directories & Awesome Lists
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Concise Description
+      description: One objective sentence describing what the project does (ending with a period).
+    validations:
+      required: true

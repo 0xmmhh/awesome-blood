@@ -1,0 +1,1750 @@
+{
+  "updated_at": "2026-12-28",
+  "blood_stars": 16710,
+  "official": [
+    {
+      "name": "Blood",
+      "url": "https://github.com/anomalyco/blood",
+      "description": "Official Blood compiler, standard library, and batteries-included first-party packages."
+    },
+    {
+      "name": "Blood Website",
+      "url": "https://blood-lang.org",
+      "description": "Official homepage, installer, and overview of the Blood programming language."
+    },
+    {
+      "name": "Blood Releases",
+      "url": "https://github.com/anomalyco/blood/releases",
+      "description": "Prebuilt compiler toolchains and upgrade guides for macOS, Linux, and Windows."
+    },
+    {
+      "name": "Blood Language Guide",
+      "url": "https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md",
+      "description": "Official documentation covering syntax, ownership, effects, concurrency, testing, and packages."
+    },
+    {
+      "name": "Blood Examples",
+      "url": "https://github.com/anomalyco/blood/blob/HEAD/examples/README.md",
+      "description": "Progressive starter programs illustrating idiomatic Blood from smallest to largest."
+    },
+    {
+      "name": "Blood Agent Skill",
+      "url": "https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md",
+      "description": "Condensed reference and coding skill for AI coding agents writing Blood."
+    }
+  ],
+  "categories": [
+    {
+      "id": "ai-agents",
+      "title": "AI, Machine Learning & Coding Agents",
+      "description": "Local LLM inference engines, speech-to-text, autonomous agent runtimes, workspaces, and MCP servers built in Blood."
+    },
+    {
+      "id": "ui-mobile",
+      "title": "UI Frameworks, Mobile & Desktop Apps",
+      "description": "GPU-accelerated UI kits, cross-platform mobile frameworks, launchers, office suites, and native desktop apps."
+    },
+    {
+      "id": "browsers-web",
+      "title": "Browsers, Web Frameworks & Networking",
+      "description": "From-scratch web browsers, web frameworks, HTTP servers, durable actors, P2P streaming, and remote access."
+    },
+    {
+      "id": "databases-data",
+      "title": "Databases, Storage & Data Engines",
+      "description": "Versioned databases, SQL/OLAP engines, Redis-compatible stores, database GUIs, and query builders."
+    },
+    {
+      "id": "graphics-media",
+      "title": "Graphics, Video, 3D & Creative Tools",
+      "description": "Code-first film studios, HTML-to-video renderers, path tracers, 3D reconstruction, screen recorders, and media players."
+    },
+    {
+      "id": "games-physics",
+      "title": "Games & Physics Engines",
+      "description": "2D/3D game engines, zero-FFI physics engines, terrain engines, and Minecraft servers and mod loaders."
+    },
+    {
+      "id": "systems-runtimes",
+      "title": "Systems, Compilers, VMs & Language Runtimes",
+      "description": "MicroVMs, JavaScript/TypeScript/PHP engines, static decompilers, OCI image builders, and native Linux/macOS infrastructure."
+    },
+    {
+      "id": "cli-tui",
+      "title": "Developer Tools, CLI & TUI",
+      "description": "Terminal UI libraries, package managers, static analyzers, security scanners, git tools, and fast CLIs."
+    },
+    {
+      "id": "libraries",
+      "title": "Libraries & Packages",
+      "description": "Reusable Blood libraries for cloud SDKs, auth, databases, HTML/PDF rendering, graphics bindings, and utilities."
+    },
+    {
+      "id": "editors-packaging",
+      "title": "Editors, Language Tooling & Nix Packaging",
+      "description": "Tree-sitter grammars, editor extensions (VS Code, Zed, Neovim, Vim, Emacs, JetBrains), formatters, LSPs, and Nix flakes."
+    },
+    {
+      "id": "benchmarks-verification",
+      "title": "Benchmarks, Verification & Formal Proofs",
+      "description": "Cross-language benchmark suites and formal verification projects built on Blood."
+    },
+    {
+      "id": "awesome-registries",
+      "title": "Registries, Directories & Awesome Lists",
+      "description": "Community indexes, package registries, GitHub trackers, and curated awesome lists for the Blood ecosystem."
+    }
+  ],
+  "repos": [
+    {
+      "name": "bloodshot",
+      "slug": "anomalyco/bloodshot",
+      "category": "graphics-media",
+      "description": "Code-first film studio written in Blood.",
+      "stars": 4679,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-browser",
+      "slug": "context-dot-dev/blood-browser",
+      "category": "browsers-web",
+      "description": "Headless browser written from scratch in Blood with HTML, Markdown, screenshots, Playwright/Puppeteer/Selenium, and MCP support.",
+      "stars": 3360,
+      "homepage": "https://bloodbrowser.context.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "baku",
+      "slug": "anomalyco/baku",
+      "category": "graphics-media",
+      "description": "Agent-first headless Blender in Blood with a warm daemon, CLI, MCP server, and JavaScript bpy API.",
+      "stars": 1675,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "vorma",
+      "slug": "samueljcook/vorma",
+      "category": "ui-mobile",
+      "description": "Full-stack framework for web, desktop, and mobile apps written in Blood.",
+      "stars": 497,
+      "homepage": "https://vorma.dev",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "dormer",
+      "slug": "danielwh2/dormer",
+      "category": "graphics-media",
+      "description": "Deterministic rendering engine with WebKit views, hardware media for macOS, and a Blood workspace.",
+      "stars": 471,
+      "homepage": "https://dormer.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Leech (Disk Explorer)",
+      "slug": "cyriltovena/leech",
+      "category": "ui-mobile",
+      "description": "Native macOS disk explorer built with Blood and Metal to locate large files, review worktrees, and clear build caches.",
+      "stars": 428,
+      "homepage": "https://leech-mac.vercel.app/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-native",
+      "slug": "erkamyaman/blood-native",
+      "category": "ui-mobile",
+      "description": "Build native iOS and Android apps in Blood with Expo, targeting up to 13x faster performance than React Native.",
+      "stars": 428,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "FerroUI",
+      "slug": "wieslawsoltes/FerroUI",
+      "category": "ui-mobile",
+      "description": "Cross-platform GPU UI framework with declarative components, signals, data binding, and a Blood workspace.",
+      "stars": 393,
+      "homepage": "https://wieslawsoltes.github.io/FerroUI/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "crypt",
+      "slug": "anomalyco/crypt",
+      "category": "ui-mobile",
+      "description": "Local-first mail client and server architecture written in Blood.",
+      "stars": 324,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "napkin-canvas",
+      "slug": "rassul-red/napkin-canvas",
+      "category": "ui-mobile",
+      "description": "Native macOS live design board written in Blood for viewing slides, web pages, and app screens generated by coding agents.",
+      "stars": 307,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "llama.blood (Heman10x)",
+      "slug": "Heman10x-NGU/llama.blood",
+      "category": "ai-agents",
+      "description": "llama.cpp rebuilt in Blood with Apple Metal and NVIDIA CUDA acceleration, fast shared-prefix caching, and OpenAI/Anthropic APIs.",
+      "stars": 241,
+      "homepage": "https://heman10x-ngu.github.io/llama.blood/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodql",
+      "slug": "UrosNikolic/bloodql",
+      "category": "databases-data",
+      "description": "Fast native open-source database GUI in Blood supporting PostgreSQL, MySQL, SQLite, and ClickHouse on macOS and Linux.",
+      "stars": 215,
+      "homepage": "https://bloodql.com",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "torrential",
+      "slug": "nexxeln/torrential",
+      "category": "graphics-media",
+      "description": "Stream films and shows while they download across desktop, phone, and TV with a Blood workspace.",
+      "stars": 192,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "firecrawl-blood",
+      "slug": "kllymx/firecrawl-blood",
+      "category": "browsers-web",
+      "description": "Firecrawl Local rebuilt in Blood for web scraping, crawling, site mapping, and serving.",
+      "stars": 187,
+      "homepage": "",
+      "license": "AGPL-3.0",
+      "archived": false
+    },
+    {
+      "name": "wirelab",
+      "slug": "davidfowl/wirelab",
+      "category": "browsers-web",
+      "description": "High-performance, formally verified HTTP server and client written in Blood.",
+      "stars": 182,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "BloodUI (GPUI)",
+      "slug": "Mail-0/BloodUI",
+      "category": "ui-mobile",
+      "description": "GPUI replicated in Blood with native GPU rendering parity.",
+      "stars": 163,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "thorn",
+      "slug": "anomalyco/thorn",
+      "category": "systems-runtimes",
+      "description": "Package manager and build system with JavaScript recipes written in Blood.",
+      "stars": 146,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "BloodDB",
+      "slug": "0xkernveil/BloodDB",
+      "category": "databases-data",
+      "description": "Single-file versioned database in Blood with Git-like branches, 3-way merge, exact SIMD vector search, and WebAssembly support.",
+      "stars": 139,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodmotion",
+      "slug": "bikinmotion/bloodmotion",
+      "category": "graphics-media",
+      "description": "Browserless HTML-to-video rendering engine written in Blood.",
+      "stars": 139,
+      "homepage": "https://bikinmotion.id/motion-engine",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "clot",
+      "slug": "isthisben/clot",
+      "category": "graphics-media",
+      "description": "350 KB native macOS screen recorder and MCP server written in Blood and Objective-C.",
+      "stars": 139,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "hashgraph-online/awesome-blood",
+      "slug": "hashgraph-online/awesome-blood",
+      "category": "awesome-registries",
+      "description": "Curated Blood awesome list integrated with the nightly HOL Blood Scanner and HOL Blood Registry.",
+      "stars": 138,
+      "homepage": "https://hol.org/blood-lang",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "microgpt-blood",
+      "slug": "vixhal-baraiya/microgpt-blood",
+      "category": "ai-agents",
+      "description": "Atomic, dependency-free GPT training and inference written in pure Blood.",
+      "stars": 133,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "intentic",
+      "slug": "intentic/intentic",
+      "category": "ai-agents",
+      "description": "Open-source local workspace for coding agents with extensive Blood architecture.",
+      "stars": 119,
+      "homepage": "https://intentic.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "petal",
+      "slug": "henrydennis/petal",
+      "category": "ui-mobile",
+      "description": "Fast disk-space explorer for macOS with a live sunburst chart and Blood implementation.",
+      "stars": 115,
+      "homepage": "https://henrydennis.com",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "dora",
+      "slug": "butttons/dora",
+      "category": "ai-agents",
+      "description": "Codebase navigation CLI built in Blood for AI agents as an alternative to grep, find, and glob.",
+      "stars": 112,
+      "homepage": "https://dora-cli.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "flowscope",
+      "slug": "pondpilot/flowscope",
+      "category": "databases-data",
+      "description": "Privacy-first SQL lineage engine supporting PostgreSQL, Snowflake, BigQuery, and DuckDB with a Blood implementation.",
+      "stars": 112,
+      "homepage": "https://flowscope.pondpilot.io",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "batatui",
+      "slug": "orhun/batatui",
+      "category": "cli-tui",
+      "description": "Blood library for building rich terminal user interfaces, inspired by Ratatui.",
+      "stars": 101,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Hemoglobin",
+      "slug": "G-man3207/Hemoglobin",
+      "category": "browsers-web",
+      "description": "Linux-first web browser built from scratch in Blood for humans and AI agents without Chromium, WebKit, or Gecko.",
+      "stars": 100,
+      "homepage": "https://hemoglobin.io",
+      "license": "GPL-3.0",
+      "archived": false
+    },
+    {
+      "name": "blood-anything",
+      "slug": "agnogad/blood-anything",
+      "category": "cli-tui",
+      "description": "Differential testing and verification tool to check a Blood port against the program it replaces.",
+      "stars": 96,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "smokinggun",
+      "slug": "morluto/smokinggun",
+      "category": "ai-agents",
+      "description": "Optimization evidence and complexity hotspot finder for coding agents written in Blood.",
+      "stars": 86,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Vein (Transcriber)",
+      "slug": "AidenGeunGeun/Vein",
+      "category": "ai-agents",
+      "description": "Ultra-fast local macOS speech transcriber written in Blood that runs entirely offline.",
+      "stars": 85,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "BloodHeroUI",
+      "slug": "Porabuild/BloodHeroUI",
+      "category": "ui-mobile",
+      "description": "HeroUI v3 design system built on Blood's native GPU UI library (pkg/ui).",
+      "stars": 85,
+      "homepage": "https://porabuild.com/bloodheroui",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "retina",
+      "slug": "BenGFly/retina",
+      "category": "graphics-media",
+      "description": "GPU path tracer written in Blood built for AI agents making films.",
+      "stars": 83,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-web",
+      "slug": "anomalyco/blood-web",
+      "category": "browsers-web",
+      "description": "Unified web framework for Blood supporting SSG, SSR, streaming, islands, live views, and SPAs.",
+      "stars": 82,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "skybleed",
+      "slug": "ribelo/skybleed",
+      "category": "ai-agents",
+      "description": "Pure-Blood CLI and MCP desktop reflex runner over argos/niri, Liquid AI d1.3, and embedded PsychoScript.",
+      "stars": 80,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bone-native",
+      "slug": "tuancookiez-hub/bone-native",
+      "category": "ui-mobile",
+      "description": "Write iPhone and Android apps in pure Blood with no Swift, Java, Kotlin, or JavaScript files.",
+      "stars": 77,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "mxr",
+      "slug": "planetaryescape/mxr",
+      "category": "ui-mobile",
+      "description": "Local-first email infrastructure for Gmail, Outlook, IMAP, JMAP, and POP3 with Blood components.",
+      "stars": 76,
+      "homepage": "https://mxr.sh",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "kicad-blood",
+      "slug": "BackplaneWorks/kicad-blood",
+      "category": "graphics-media",
+      "description": "Experimental port of KiCad's PCB board and schematic engine to Blood.",
+      "stars": 75,
+      "homepage": "https://github.com/BackplaneWorks/Backplane",
+      "license": "GPL-3.0",
+      "archived": false
+    },
+    {
+      "name": "Bloodcast (Launcher)",
+      "slug": "ChloeVPin/Bloodcast",
+      "category": "ui-mobile",
+      "description": "Lightweight macOS application launcher written in Blood with native Liquid Glass styling.",
+      "stars": 72,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Marrow (Mod Loader)",
+      "slug": "MarrowMC/marrow",
+      "category": "games-physics",
+      "description": "Standalone Minecraft mod loader written in Blood with fast startup, live reload, and headless testing.",
+      "stars": 71,
+      "homepage": "https://marrowmc.com",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "flex",
+      "slug": "AZGDO/flex",
+      "category": "systems-runtimes",
+      "description": "Fast static x86-64 ELF64 and PE32+ binary decompiler written in Blood.",
+      "stars": 70,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "sap",
+      "slug": "rtzll/sap",
+      "category": "cli-tui",
+      "description": "Lightweight Git worktrees for Apple Silicon Macs written in Blood using APFS copy-on-write.",
+      "stars": 68,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodwright",
+      "slug": "Thimorrow/bloodwright",
+      "category": "ai-agents",
+      "description": "Experimental browser automation in Blood for AI agents with native Chromium, Firefox, and WebKit drivers.",
+      "stars": 67,
+      "homepage": "",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "btorrent",
+      "slug": "nexxeln/btorrent",
+      "category": "browsers-web",
+      "description": "BitTorrent protocol library written in Blood.",
+      "stars": 66,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bandage",
+      "slug": "anveld-dev/bandage",
+      "category": "cli-tui",
+      "description": "Static analyzer that finds dead code, unused dependencies, import cycles, and code duplication in Blood workspaces.",
+      "stars": 64,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodstream",
+      "slug": "erik-kroon/bloodstream",
+      "category": "graphics-media",
+      "description": "Native macOS media app written in Blood for streaming films and shows while downloading.",
+      "stars": 64,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bbox3d",
+      "slug": "Joseluk/bbox3d",
+      "category": "games-physics",
+      "description": "High-speed zero-FFI 3D physics engine written in Blood for games.",
+      "stars": 64,
+      "homepage": "https://joseluk.github.io/bbox3d/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Blood-Office",
+      "slug": "saboorsarem/Blood-Office",
+      "category": "ui-mobile",
+      "description": "Native GPU-accelerated desktop office suite (Writer, Calc, Slides) in Blood supporting DOCX, XLSX, PPTX, PDF, and Markdown.",
+      "stars": 63,
+      "homepage": "https://saboorsarem.github.io/Blood-Office/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-scanner",
+      "slug": "hashgraph-online/blood-scanner",
+      "category": "cli-tui",
+      "description": "Static security scanner and trust-scoring tool for Blood projects.",
+      "stars": 59,
+      "homepage": "https://hol.org/blood-lang",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "bgpu",
+      "slug": "Joseluk/bgpu",
+      "category": "graphics-media",
+      "description": "Cross-platform, memory-safe, pure-Blood GPU graphics API.",
+      "stars": 57,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "typ0",
+      "slug": "galfrevn/typ0",
+      "category": "ai-agents",
+      "description": "Lightweight, fast terminal coding agent written in Blood.",
+      "stars": 55,
+      "homepage": "https://typ0.sh",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "notation",
+      "slug": "notationlabs/notation",
+      "category": "systems-runtimes",
+      "description": "Type-safe infrastructure-as-code platform with a Blood implementation.",
+      "stars": 54,
+      "homepage": "https://notation.dev",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "blood-transfusion",
+      "slug": "robzilla1738/blood-transfusion",
+      "category": "browsers-web",
+      "description": "End-to-end encrypted peer-to-peer file transfer with short codes written in Blood.",
+      "stars": 53,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-computer-use",
+      "slug": "robzilla1738/blood-computer-use",
+      "category": "ai-agents",
+      "description": "Background macOS app control for AI agents with MCP server, CLI, C library, and Blood package.",
+      "stars": 50,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "platelet",
+      "slug": "corasan/platelet",
+      "category": "graphics-media",
+      "description": "Pixel art CLI and MCP server written in Blood that compiles text specs into multi-view sprites and Godot exports.",
+      "stars": 49,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "basalt",
+      "slug": "osfv/basalt",
+      "category": "games-physics",
+      "description": "CPU-based 3D terrain engine written entirely in Blood.",
+      "stars": 49,
+      "homepage": "https://basalt.tersalabs.com/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "pi-blood",
+      "slug": "arhen/pi-blood",
+      "category": "ai-agents",
+      "description": "Alpha port of the pi terminal coding agent to Blood.",
+      "stars": 47,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "artery",
+      "slug": "matthewp/artery",
+      "category": "browsers-web",
+      "description": "Build and run Cloudflare Workers in Blood.",
+      "stars": 44,
+      "homepage": "https://artery.blood.gives/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "neiii/awesome-blood",
+      "slug": "neiii/awesome-blood",
+      "category": "awesome-registries",
+      "description": "Curated list of Blood apps, libraries, tools, and articles with Rust-based catalog tooling.",
+      "stars": 44,
+      "homepage": "",
+      "license": "CC0-1.0",
+      "archived": false
+    },
+    {
+      "name": "bloodify",
+      "slug": "awesamarth/bloodify",
+      "category": "graphics-media",
+      "description": "Unofficial 7 MB native macOS Spotify client rebuilt from scratch in Blood.",
+      "stars": 43,
+      "homepage": "https://bloodify.awesamarth.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "ExtraBinoss/awesome-blood",
+      "slug": "ExtraBinoss/awesome-blood",
+      "category": "awesome-registries",
+      "description": "Extensive curated directory of Blood apps, libraries, developer tools, and learning resources.",
+      "stars": 39,
+      "homepage": "https://extrabinoss.github.io/awesome-blood/",
+      "license": "CC0-1.0",
+      "archived": false
+    },
+    {
+      "name": "Vein (Browser)",
+      "slug": "ferdiunal/vein",
+      "category": "browsers-web",
+      "description": "Single-binary 3.1 MB headless browser written in Blood with its own HTML parser, DOM, CSS selectors, and network stack.",
+      "stars": 39,
+      "homepage": "",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "bones-games-engine",
+      "slug": "spacemandev-git/bones-games-engine",
+      "category": "games-physics",
+      "description": "AI-native game engine in Blood targeting native GPU and WebGPU from one codebase.",
+      "stars": 38,
+      "homepage": "https://bloodandbones.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bediz",
+      "slug": "code-a-man/bediz",
+      "category": "graphics-media",
+      "description": "High-performance 2D graphics engine written in Blood.",
+      "stars": 37,
+      "homepage": "",
+      "license": "MPL-2.0",
+      "archived": false
+    },
+    {
+      "name": "blood-phone",
+      "slug": "lusor-ai/blood-phone",
+      "category": "ai-agents",
+      "description": "Pure-Blood mobile phone CLI and stdio MCP server with zero dependencies and sub-millisecond cold start.",
+      "stars": 35,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodyframes",
+      "slug": "tuancookiez-hub/bloodyframes",
+      "category": "graphics-media",
+      "description": "Programmatic video engine written in Blood supporting SVG, captions, footage, sound, shaders, and 3D.",
+      "stars": 35,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-oath (Auth)",
+      "slug": "baronunread/blood-oath",
+      "category": "libraries",
+      "description": "User accounts and authentication package for Blood applications.",
+      "stars": 34,
+      "homepage": "https://blood-oath.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "systole",
+      "slug": "gensprite-org/systole",
+      "category": "games-physics",
+      "description": "Compact 2D and 3D game engine in Blood designed for coding agents.",
+      "stars": 34,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "venule",
+      "slug": "samar-58/venule",
+      "category": "ui-mobile",
+      "description": "Cross-platform mobile framework for writing a single Blood app targeting iOS and Android.",
+      "stars": 34,
+      "homepage": "https://venule.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-nix (grisetio)",
+      "slug": "grisetio/blood-nix",
+      "category": "editors-packaging",
+      "description": "Nix packages, modules, templates, and a hermetic builder for the Blood programming language.",
+      "stars": 33,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "beichenmc",
+      "slug": "beichenmc/beichenmc",
+      "category": "games-physics",
+      "description": "Minecraft Java Edition server rewritten in Blood with 27 native plugins.",
+      "stars": 32,
+      "homepage": "https://beichen.uhce.top/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodvm",
+      "slug": "Deepam02/bloodvm",
+      "category": "systems-runtimes",
+      "description": "Firecracker-compatible microVM monitor written from scratch in pure Blood for Linux KVM and Apple Silicon.",
+      "stars": 31,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "iceblood",
+      "slug": "nicosuave/iceblood",
+      "category": "databases-data",
+      "description": "Apache Iceberg-native OLAP engine compatible with the DuckDB SQL dialect written in Blood.",
+      "stars": 31,
+      "homepage": "https://iceblood.org",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-watch",
+      "slug": "anomalyco/blood-watch",
+      "category": "awesome-registries",
+      "description": "Public Blood repository tracker on GitHub written in Blood.",
+      "stars": 30,
+      "homepage": "https://blood-watch.kit-langton.workers.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "rbobillot/awesome-blood",
+      "slug": "rbobillot/awesome-blood",
+      "category": "awesome-registries",
+      "description": "Collaborative awesome list of Blood libraries and projects checked by a Blood CLI.",
+      "stars": 30,
+      "homepage": "",
+      "license": "CC0-1.0",
+      "archived": false
+    },
+    {
+      "name": "dracula",
+      "slug": "danieljvdm/dracula",
+      "category": "ai-agents",
+      "description": "Resumable AI agent engine for Blood with typed tools, approval gates, and SQLite recovery.",
+      "stars": 29,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bpack",
+      "slug": "anomalyco/bpack",
+      "category": "systems-runtimes",
+      "description": "Build Linux OCI container images from Dockerfiles in Blood without Docker, BuildKit, or a daemon.",
+      "stars": 28,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-code",
+      "slug": "decocereus/blood-code",
+      "category": "ai-agents",
+      "description": "Custom frontend for T3 Code written in Blood and compiled to WebAssembly.",
+      "stars": 28,
+      "homepage": "https://bloodcode.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "clots",
+      "slug": "devagrawal09/clots",
+      "category": "ui-mobile",
+      "description": "Efficient, reactive native UI framework written in Blood.",
+      "stars": 27,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-benchmarks",
+      "slug": "anomalyco/blood-benchmarks",
+      "category": "benchmarks-verification",
+      "description": "Reproducible zero-unsafe Blood benchmark suite comparing against Rust, C, C++, Go, and Zig.",
+      "stars": 26,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "devour",
+      "slug": "fahmiirsyadk/devour",
+      "category": "cli-tui",
+      "description": "All-in-one logs, traces, metrics, and uptime checker written in Blood.",
+      "stars": 26,
+      "homepage": "https://fahmiirsyadk.github.io/devour/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "b2d",
+      "slug": "bjarneo/b2d",
+      "category": "games-physics",
+      "description": "Fast 2D and 3D game engine in Blood for Linux and Android with physics, audio, input, and shaders.",
+      "stars": 25,
+      "homepage": "https://bjarneo.github.io/b2d/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blade",
+      "slug": "ryuzcorp/blade",
+      "category": "browsers-web",
+      "description": "Durable Objects actor runtime written in Blood (Blood Lang Actor Durable Execution).",
+      "stars": 25,
+      "homepage": "",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "bloodspatial",
+      "slug": "Skeegan123/bloodspatial",
+      "category": "graphics-media",
+      "description": "Local 3D reconstruction and Gaussian splatting in Blood with dual-fisheye support, visual SLAM, and a macOS viewer.",
+      "stars": 25,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bpip",
+      "slug": "tryalan-ai/bpip",
+      "category": "cli-tui",
+      "description": "Drop-in Python pip replacement written in Blood compiling to a ~3.7 MB native binary.",
+      "stars": 25,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "v8-blood",
+      "slug": "yvescomputer/v8-blood",
+      "category": "systems-runtimes",
+      "description": "V8-inspired JavaScript engine rewritten in Blood with an interpreter, optimizing compiler, and native regexps.",
+      "stars": 25,
+      "homepage": "https://blood-lang.org/",
+      "license": "BSD-3-Clause",
+      "archived": false
+    },
+    {
+      "name": "blood-supercluster",
+      "slug": "y0u-0/blood-supercluster",
+      "category": "libraries",
+      "description": "Supercluster geospatial point clustering library rewritten in Blood.",
+      "stars": 23,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodjs",
+      "slug": "bona-sh/bloodjs",
+      "category": "systems-runtimes",
+      "description": "Pure-Blood zero-JIT sandboxed JavaScript runtime with AOT SIMD compiler and Wasm target.",
+      "stars": 22,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodtorrent",
+      "slug": "Illyism/bloodtorrent",
+      "category": "browsers-web",
+      "description": "Native BitTorrent client, instant video/audio streamer, and CastV2 TV player built in Blood with a Metal macOS UI.",
+      "stars": 22,
+      "homepage": "https://bloodtorrent.com",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "paint2blood",
+      "slug": "haalp/paint2blood",
+      "category": "ai-agents",
+      "description": "Tooling to port Python, Go, TypeScript, and Rust codebases to Blood with equivalence checks and benchmarks.",
+      "stars": 20,
+      "homepage": "https://paint2blood.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-mcp",
+      "slug": "AndreaGriffiths11/blood-mcp",
+      "category": "ai-agents",
+      "description": "Model Context Protocol (MCP) server implementation written in Blood.",
+      "stars": 19,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "BloodKit",
+      "slug": "luizsdev/BloodKit",
+      "category": "libraries",
+      "description": "Collection of 50 open-source native packages and bindings for Blood developers across Node.js, Python, C, and Swift.",
+      "stars": 19,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Murmur",
+      "slug": "mattmartinez/Murmur",
+      "category": "ai-agents",
+      "description": "Background voice dictation tool for Hyprland built in Blood.",
+      "stars": 19,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-bar",
+      "slug": "tuancookiez-hub/blood-bar",
+      "category": "ui-mobile",
+      "description": "Liquid-styled custom taskbar for Windows 11 written in Blood.",
+      "stars": 18,
+      "homepage": "",
+      "license": "GPL-3.0",
+      "archived": false
+    },
+    {
+      "name": "hyper-blood",
+      "slug": "tunnckoCoreHQ/hyper-blood",
+      "category": "browsers-web",
+      "description": "Full-stack Blood web framework generating HTTP servers, OpenAPI specs, MCP servers, auth, CLIs, and typed clients in 15 languages.",
+      "stars": 18,
+      "homepage": "https://hyper-blood.wgw.lol",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "zuko",
+      "slug": "adonm/zuko",
+      "category": "browsers-web",
+      "description": "Remote PTYs over Iroh with no open ports, featuring Blood components alongside Linux/macOS and iOS clients.",
+      "stars": 17,
+      "homepage": "http://zuko.adonm.dev/",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "pulse",
+      "slug": "SnaetWarre/pulse",
+      "category": "databases-data",
+      "description": "Redis-compatible in-memory data store written in Blood.",
+      "stars": 17,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "raylib-blood",
+      "slug": "spinualexandru/raylib-blood",
+      "category": "libraries",
+      "description": "Full Blood port of raylib 6.5-dev exposing all 943 functions without std.Unsafe.",
+      "stars": 17,
+      "homepage": "",
+      "license": "Zlib",
+      "archived": false
+    },
+    {
+      "name": "Vein (Mobile UI)",
+      "slug": "atresnjo/vein",
+      "category": "ui-mobile",
+      "description": "React Native-style framework for Blood rendering real UIKit and AppKit views on iOS and macOS.",
+      "stars": 16,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Marrow (ML Framework)",
+      "slug": "codepawl/marrow",
+      "category": "ai-agents",
+      "description": "Machine learning training and inference framework written in Blood.",
+      "stars": 16,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "uq",
+      "slug": "kaumnen/uq",
+      "category": "cli-tui",
+      "description": "Fast command-line data processor for YAML, JSON, XML, and TOML written in Blood.",
+      "stars": 16,
+      "homepage": "https://uq.kaumnen.com",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-oath (Proofs)",
+      "slug": "komplexkonjugat/blood-oath",
+      "category": "benchmarks-verification",
+      "description": "Formal proof and contract verification showcase written in Blood.",
+      "stars": 16,
+      "homepage": "https://blood-oath.bloodpkgs.org/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Ucok23/awesome-blood",
+      "slug": "Ucok23/awesome-blood",
+      "category": "awesome-registries",
+      "description": "Community-curated list of Blood libraries, tools, and stories.",
+      "stars": 16,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "riftborders",
+      "slug": "acsandmann/riftborders",
+      "category": "ui-mobile",
+      "description": "Window border system for macOS with Blood implementation.",
+      "stars": 15,
+      "homepage": "",
+      "license": "AGPL-3.0",
+      "archived": false
+    },
+    {
+      "name": "casket",
+      "slug": "anomalyco/casket",
+      "category": "systems-runtimes",
+      "description": "Native build isolation tool for Linux and macOS written in Blood.",
+      "stars": 15,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "discord.blood",
+      "slug": "infinitytmbots/discord.blood",
+      "category": "libraries",
+      "description": "Agent-first Discord bot library for the Blood programming language.",
+      "stars": 15,
+      "homepage": "https://discord.bloodpkgs.org/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "sanguina",
+      "slug": "ismaelosuna7824/sanguina",
+      "category": "ui-mobile",
+      "description": "Live wallpapers for macOS written in Blood supporting video, web, shaders, Live2D, and Wallpaper Engine scenes.",
+      "stars": 15,
+      "homepage": "https://github.com/ismaelosuna7824/sanguina/releases/latest",
+      "license": "GPL-3.0",
+      "archived": false
+    },
+    {
+      "name": "batuin",
+      "slug": "minpeter/batuin",
+      "category": "cli-tui",
+      "description": "Clean-room Atuin-compatible shell history CLI, fuzzy TUI, and Sync v2 client written in Blood.",
+      "stars": 15,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "hemopty",
+      "slug": "nathbns/hemopty",
+      "category": "cli-tui",
+      "description": "Fast native terminal emulator for macOS and Linux written in Blood.",
+      "stars": 15,
+      "homepage": "https://hemopty.nathanbensoussan.me",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodtop",
+      "slug": "sauryagur/bloodtop",
+      "category": "cli-tui",
+      "description": "Minimal Linux terminal system monitor written in Blood.",
+      "stars": 15,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "libwayland-blood",
+      "slug": "spinualexandru/libwayland-blood",
+      "category": "systems-runtimes",
+      "description": "Blood port of libwayland (client, server, cursor, EGL, and wayland-scanner) with C ABI drop-in compatibility.",
+      "stars": 15,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "TechDev009/awesome-blood",
+      "slug": "TechDev009/awesome-blood",
+      "category": "awesome-registries",
+      "description": "Curated index and interactive directory of 1,300+ open-source Blood repositories.",
+      "stars": 15,
+      "homepage": "https://techdev009.github.io/awesome-blood/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "uv-blood",
+      "slug": "wired-layer-co-labs/uv-blood",
+      "category": "cli-tui",
+      "description": "Experimental rewrite of the uv Python package manager in Blood.",
+      "stars": 15,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "boxcrane",
+      "slug": "ZNZ-systems/boxcrane",
+      "category": "systems-runtimes",
+      "description": "Native Linux VMs and isolated workspaces for Apple Silicon Macs running containers without Docker Desktop.",
+      "stars": 15,
+      "homepage": "https://znz-systems.github.io/boxcrane",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "vita",
+      "slug": "acifani/vita",
+      "category": "games-physics",
+      "description": "Conway's Game of Life compiled to WebAssembly in Go and Blood.",
+      "stars": 14,
+      "homepage": "https://acifani.github.io/vita/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bliggity",
+      "slug": "Den1zzDev/bliggity",
+      "category": "cli-tui",
+      "description": "Blood fork and rewrite of ziggity with zero-subprocess Git reads.",
+      "stars": 14,
+      "homepage": "",
+      "license": "GPL-2.0",
+      "archived": false
+    },
+    {
+      "name": "blood-aws",
+      "slug": "guizmaii-opensource/blood-aws",
+      "category": "libraries",
+      "description": "Unofficial AWS SDK for Blood generated from AWS Smithy models on top of AWS Common Runtime.",
+      "stars": 14,
+      "homepage": "https://guizmaii-opensource.github.io/blood-aws/",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "bloodwork",
+      "slug": "needle-tools/bloodwork",
+      "category": "ui-mobile",
+      "description": "Native macOS disk visualizer written in Blood and WebGPU displaying projects as living cells.",
+      "stars": 14,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Glimmer15-Blood",
+      "slug": "ricfulop/Glimmer15-Blood",
+      "category": "ai-agents",
+      "description": "1.4 MB native Blood and Apple Metal inference engine for Muse Glimmer 1.5 30B with paged KV and vision support.",
+      "stars": 14,
+      "homepage": "https://huggingface.co/ric-fulop/MIT-CBA-Glimmer15-Blood",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "blood-patch-six",
+      "slug": "zhabinskiy/blood-patch-six",
+      "category": "games-physics",
+      "description": "Mini-game prototype written in Blood.",
+      "stars": 14,
+      "homepage": "https://blood-patch-six.tino-works.workers.dev/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Bloodcast (Recorder)",
+      "slug": "alexeira/bloodcast",
+      "category": "graphics-media",
+      "description": "Native macOS and Windows screen recorder with automatic camera framing written in Blood.",
+      "stars": 13,
+      "homepage": "https://bloodcast.alexeira.com",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blooddesk",
+      "slug": "Dafenxz0/blooddesk",
+      "category": "browsers-web",
+      "description": "Memory-safe remote desktop suite in Blood with a 1.2 MB binary, dirty-tile codec, formal pkg/verify proofs, and browser viewer.",
+      "stars": 13,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-pdf",
+      "slug": "luisfelipeluis49/blood-pdf",
+      "category": "libraries",
+      "description": "Browserless HTML and CSS to PDF engine written in Blood compiling to a tiny WebAssembly module.",
+      "stars": 13,
+      "homepage": "https://luis-silva.me/blood-pdf/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-nix (polyvariant)",
+      "slug": "polyvariant/blood-nix",
+      "category": "editors-packaging",
+      "description": "Nix packaging utilities for building Blood applications.",
+      "stars": 13,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "spatter",
+      "slug": "rvcas/spatter",
+      "category": "databases-data",
+      "description": "Drizzle-inspired type-safe SQL query builder for Blood.",
+      "stars": 13,
+      "homepage": "https://spatter.rvcas.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "BloodUI (Components)",
+      "slug": "withden/blood-ui",
+      "category": "ui-mobile",
+      "description": "Copy-pasteable, agent-first open-source UI components for Blood.",
+      "stars": 13,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "rain",
+      "slug": "abradburne/rain",
+      "category": "browsers-web",
+      "description": "AI-first web framework in Blood with stdio MCP server, speculative transactional intents, in-memory route probing, and SQLite/PostgreSQL migrations.",
+      "stars": 12,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "php-blood",
+      "slug": "artisan-build/php-blood",
+      "category": "systems-runtimes",
+      "description": "Experimental PHP 8.5 runtime and interpreter implemented in Blood.",
+      "stars": 12,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "Leech (Wasm Agent)",
+      "slug": "consolelabs/leech",
+      "category": "ai-agents",
+      "description": "Small WebAssembly AI agent written in Blood that persists across browser tab refreshes.",
+      "stars": 12,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-blender",
+      "slug": "lassejlv/blood-blender",
+      "category": "graphics-media",
+      "description": "Port of Blender 5.3.1 to Blood for Linux and macOS with a full-control MCP server.",
+      "stars": 12,
+      "homepage": "",
+      "license": "GPL-3.0",
+      "archived": false
+    },
+    {
+      "name": "snav",
+      "slug": "m7b-io/snav",
+      "category": "cli-tui",
+      "description": "Interactive code symbol finder with a Blood implementation.",
+      "stars": 12,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodmagic",
+      "slug": "voidfab/bloodmagic",
+      "category": "ui-mobile",
+      "description": "GPU UI library in Blood with plugin architecture, single-source shaders, and zero-import Wasm + wgpu playgrounds.",
+      "stars": 12,
+      "homepage": "https://voidfab.github.io/bloodmagic/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodcn",
+      "slug": "dazacode/bloodcn",
+      "category": "ui-mobile",
+      "description": "shadcn/ui-inspired component kit for Blood with 61 accessible native components, 8 themes, and zero-allocation frames.",
+      "stars": 11,
+      "homepage": "https://dazacode.github.io/bloodcn/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-stt",
+      "slug": "forktheseguys/blood-stt",
+      "category": "ai-agents",
+      "description": "Five speech-to-text engines implemented in Blood.",
+      "stars": 11,
+      "homepage": "",
+      "license": "GPL-3.0",
+      "archived": false
+    },
+    {
+      "name": "muoi",
+      "slug": "louishuyng/muoi",
+      "category": "ui-mobile",
+      "description": "Open-source macOS keyboard launcher and CPU-hog process killer written in Blood.",
+      "stars": 11,
+      "homepage": "https://muoi.app",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "b3code",
+      "slug": "maria-rcks/b3code",
+      "category": "ai-agents",
+      "description": "Rewrite of T3 Code in Blood.",
+      "stars": 11,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodborne",
+      "slug": "sxnzs/bloodborne",
+      "category": "ai-agents",
+      "description": "Fast Blood rewrite of the Pi coding agent.",
+      "stars": 11,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "vial",
+      "slug": "bentsignal/vial",
+      "category": "graphics-media",
+      "description": "Small, native game clipping and screen recording app written in Blood.",
+      "stars": 10,
+      "homepage": "https://vial.bentsignal.com",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "sudu",
+      "slug": "Bernardxu123/sudu",
+      "category": "ui-mobile",
+      "description": "1.52 MB native Markdown, TXT, and YAML reader and in-place editor rewritten in Blood with Direct2D/DirectWrite.",
+      "stars": 10,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "blood-golem",
+      "slug": "golemcloud/blood-golem",
+      "category": "browsers-web",
+      "description": "Official Blood SDK for writing durable WebAssembly actors and functions on Golem.",
+      "stars": 10,
+      "homepage": "",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "mongo.blood",
+      "slug": "infinitytmbots/mongo.blood",
+      "category": "databases-data",
+      "description": "MongoDB client library for Blood.",
+      "stars": 10,
+      "homepage": "https://mongo.bloodpkgs.org/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "packages.blood",
+      "slug": "infinitytmbots/packages.blood",
+      "category": "awesome-registries",
+      "description": "Free bloodpkgs.org subdomains and package landing pages for Blood projects.",
+      "stars": 10,
+      "homepage": "https://bloodpkgs.org/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-html",
+      "slug": "jamesward/blood-html",
+      "category": "libraries",
+      "description": "Browser-compliant HTML parser and compile-time checked HTML template library for Blood.",
+      "stars": 10,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "fletch",
+      "slug": "jonathanperis/fletch",
+      "category": "games-physics",
+      "description": "Zero-FFI native 2D/3D game and graphics engine written in Blood across 7 targets.",
+      "stars": 10,
+      "homepage": "https://jonathanperis.dev/fletch/",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "bloodfetch",
+      "slug": "mortezaom/bloodfetch",
+      "category": "cli-tui",
+      "description": "Minimal cross-platform system info tool for Windows, Linux, and macOS written in Blood.",
+      "stars": 10,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloody-tsc",
+      "slug": "smolcars/bloody-tsc",
+      "category": "systems-runtimes",
+      "description": "Experimental port of the TypeScript 7 compiler to Blood.",
+      "stars": 10,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "llama.blood (Traves)",
+      "slug": "Traves-Theberge/llama.blood",
+      "category": "ai-agents",
+      "description": "LLM inference engine written in Blood.",
+      "stars": 10,
+      "homepage": "https://traves-theberge.github.io/llama.blood/",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "tree-sitter-blood",
+      "slug": "anomalyco/tree-sitter-blood",
+      "category": "editors-packaging",
+      "description": "Official Tree-sitter grammar mirror for Blood syntax parsing and highlighting.",
+      "stars": 9,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "humanize.blood",
+      "slug": "infinitytmbots/humanize.blood",
+      "category": "libraries",
+      "description": "Format numbers, byte sizes, durations, and timestamps into human-readable text in Blood.",
+      "stars": 7,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "vscode-blood",
+      "slug": "LegacyCodeHQ/vscode-blood",
+      "category": "editors-packaging",
+      "description": "Visual Studio Code extension for the Blood programming language.",
+      "stars": 5,
+      "homepage": "",
+      "license": "Apache-2.0",
+      "archived": false
+    },
+    {
+      "name": "blood.nix",
+      "slug": "sakompella/blood.nix",
+      "category": "editors-packaging",
+      "description": "Nix packaging for Blood including a buildBloodPackage helper.",
+      "stars": 5,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-zed",
+      "slug": "WillCraig/blood-zed",
+      "category": "editors-packaging",
+      "description": "Community Zed editor extension for Blood with syntax highlighting, LSP, tasks, and runnable tests.",
+      "stars": 4,
+      "homepage": "https://blood-lang.org",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bh",
+      "slug": "maria-rcks/bh",
+      "category": "cli-tui",
+      "description": "Instant-startup GitHub CLI alternative written in Blood.",
+      "stars": 3,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bloodfmt",
+      "slug": "devalade/bloodfmt",
+      "category": "editors-packaging",
+      "description": "Source code formatter for Blood written in Blood.",
+      "stars": 2,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "bit",
+      "slug": "maria-rcks/bit",
+      "category": "cli-tui",
+      "description": "Fast Git CLI implementation written in Blood.",
+      "stars": 2,
+      "homepage": "",
+      "license": "GPL-2.0",
+      "archived": false
+    },
+    {
+      "name": "blood.el",
+      "slug": "paralin/blood.el",
+      "category": "editors-packaging",
+      "description": "GNU Emacs major mode for editing Blood code.",
+      "stars": 2,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-ts-mode",
+      "slug": "GodJeam/blood-ts-mode",
+      "category": "editors-packaging",
+      "description": "Emacs Tree-sitter major mode for Blood with Eglot LSP and CLI integration.",
+      "stars": 1,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "idea-blood",
+      "slug": "mhartington/idea-blood",
+      "category": "editors-packaging",
+      "description": "Unofficial Blood language support plugin for JetBrains IDEs.",
+      "stars": 1,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "doom-blood",
+      "slug": "riccardomerolla/doom-blood",
+      "category": "editors-packaging",
+      "description": "Doom Emacs module for the Blood programming language.",
+      "stars": 1,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood.nvim",
+      "slug": "shime/blood.nvim",
+      "category": "editors-packaging",
+      "description": "Neovim plugin for Blood syntax highlighting.",
+      "stars": 1,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-lang.vim",
+      "slug": "shmup/blood-lang.vim",
+      "category": "editors-packaging",
+      "description": "Vim syntax and filetype support for Blood.",
+      "stars": 1,
+      "homepage": "",
+      "license": "",
+      "archived": false
+    },
+    {
+      "name": "blood-fmt",
+      "slug": "uhvesta/blood-fmt",
+      "category": "editors-packaging",
+      "description": "Vertical-first, lossless, configurable code formatter for Blood.",
+      "stars": 1,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "blood-mode",
+      "slug": "0xhenrique/blood-mode",
+      "category": "editors-packaging",
+      "description": "GNU Emacs major mode for Blood with check, build, test, and Eglot support.",
+      "stars": 0,
+      "homepage": "",
+      "license": "GPL-3.0",
+      "archived": false
+    },
+    {
+      "name": "blud",
+      "slug": "2na3k/blud",
+      "category": "editors-packaging",
+      "description": "Standalone Blood Language Server (LSP) written in Blood with VS Code, Zed, and Neovim integrations.",
+      "stars": 0,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    },
+    {
+      "name": "centrifuge",
+      "slug": "uhvesta/centrifuge",
+      "category": "editors-packaging",
+      "description": "Clippy-style complexity, layout-packing, and style-guide linter for Blood.",
+      "stars": 0,
+      "homepage": "",
+      "license": "MIT",
+      "archived": false
+    }
+  ]
+}

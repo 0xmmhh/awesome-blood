@@ -1,0 +1,180 @@
+/// Core data model for Awesome Blood.
+namespace awesome
+
+/// A single curated open-source Blood repository.
+@derive(std.Json, Eq, Show)
+pub struct Repo {
+    pub name: str
+    pub slug: str
+    pub category: str
+    pub description: str
+    pub stars: u64 = 0
+    pub homepage: str = ""
+    pub license: str = ""
+    pub archived: bool = false
+}
+
+/// A top-level category in the Awesome Blood list.
+@derive(std.Json, Eq, Show)
+pub struct Category {
+    pub id: str
+    pub title: str
+    pub description: str
+}
+
+/// An official Blood resource (docs, compiler, releases, website).
+@derive(std.Json, Eq, Show)
+pub struct OfficialLink {
+    pub name: str
+    pub url: str
+    pub description: str
+}
+
+/// The complete Awesome Blood catalog stored in `data/catalog.json`.
+@derive(std.Json, Eq, Show)
+pub struct Catalog {
+    pub updated_at: str
+    pub blood_stars: u64 = 0
+    pub official: Vec<OfficialLink>
+    pub categories: Vec<Category>
+    pub repos: Vec<Repo>
+}
+
+/// Live metadata returned by the GitHub API for a repository.
+@derive(std.Json, Eq, Show)
+pub struct RepoMeta {
+    pub full_name: str
+    pub description: str = ""
+    pub stars: u64 = 0
+    pub homepage: str = ""
+    pub license: str = ""
+    pub archived: bool = false
+}
+
+/// Summary statistics computed from a `Catalog`.
+@derive(Copy, Eq, Show)
+pub struct CatalogStats {
+    pub repo_count: u64
+    pub category_count: u64
+    pub total_community_stars: u64
+    pub blood_stars: u64
+}
+
+/// Formats an integer with ASCII thousands separators (e.g. `16692` -> `"16,692"`).
+pub fn format_number(n: u64) -> str {
+    let raw = ""
+    std.text.push_u64(mut raw, n)
+    let len = raw.len()
+    if len <= 3 {
+        return raw
+    }
+    let out = std.bytes.Bytes.with_capacity(len + len / 3)
+    for i in 0..len {
+        let rem = len - i
+        if i > 0 && rem % 3 == 0 {
+            out.push_byte(',')
+        }
+        out.push_byte(raw.byte(i))
+    }
+    out.to_str() ?? raw
+}
+
+/// Converts a heading title into a GitHub-compatible Markdown anchor slug.
+pub fn heading_anchor(title: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(title.len())
+    for i in 0..title.len() {
+        let b = title.byte(i)
+        if b >= 'A' && b <= 'Z' {
+            out.push_byte(b + 32)
+        } else if (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '-' {
+            out.push_byte(b)
+        } else if b == ' ' {
+            out.push_byte('-')
+        }
+    }
+    out.to_str() ?? ""
+}
+
+/// ASCII lowercase normalization for case-insensitive slug comparison.
+pub fn to_ascii_lower(text: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    for i in 0..text.len() {
+        let b = text.byte(i)
+        if b >= 'A' && b <= 'Z' {
+            out.push_byte(b + 32)
+        } else {
+            out.push_byte(b)
+        }
+    }
+    out.to_str() ?? text.clone()
+}
+
+/// Compares two repos by star count descending, then by lowercase slug ascending.
+pub fn compare_repos_by_stars(a: Repo, b: Repo) -> Ordering {
+    if a.stars > b.stars {
+        Ordering.Less
+    } else if a.stars < b.stars {
+        Ordering.Greater
+    } else {
+        to_ascii_lower(a.slug).cmp(to_ascii_lower(b.slug))
+    }
+}
+
+/// Sorts a `Catalog`'s repositories in-place by GitHub stars descending.
+pub fn sort_catalog(mut cat: Catalog) {
+    cat.repos.sort_by { a, b => compare_repos_by_stars(a, b) }
+}
+
+/// Computes aggregate statistics for a catalog.
+pub fn compute_stats(cat: Catalog) -> CatalogStats {
+    let total_stars: u64 = 0
+    for r in cat.repos {
+        total_stars += r.stars
+    }
+    CatalogStats {
+        repo_count: cat.repos.len(),
+        category_count: cat.categories.len(),
+        total_community_stars: total_stars,
+        blood_stars: cat.blood_stars,
+    }
+}
+
+/// Returns a cloned list of repos belonging to `category_id`, sorted by stars descending.
+pub fn repos_in_category(cat: Catalog, category_id: str) -> Vec<Repo> {
+    let items: Vec<Repo> = []
+    for r in cat.repos {
+        if r.category == category_id {
+            items.push(r.clone())
+        }
+    }
+    items.sort_by { a, b => compare_repos_by_stars(a, b) }
+    items
+}
+
+/// Returns the top `limit` repositories sorted by stars descending.
+pub fn top_repos(cat: Catalog, limit: u64) -> Vec<Repo> {
+    let items: Vec<Repo> = []
+    for r in cat.repos {
+        if !r.archived {
+            items.push(r.clone())
+        }
+    }
+    items.sort_by { a, b => compare_repos_by_stars(a, b) }
+    let n = std.num.min(items.len(), limit)
+    items.slice(0, n)
+}
+
+/// Loads a `Catalog` from JSON on disk (or in-memory test FS).
+pub fn load_catalog(path: str) -> Catalog needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let raw = std.sys.Fs.read_text(path)?
+    std.json.decode<Catalog>(raw)?
+}
+
+/// Saves a `Catalog` as pretty-printed JSON.
+pub fn save_catalog(path: str, cat: Catalog) needs { std.sys.Fs } fails { std.sys.IoError, std.json.Bad } {
+    let compact = std.json.encode<Catalog>(cat)
+    let pretty = std.json.format_pretty(compact)?
+    let out = pretty
+    out.push("\n")
+    std.sys.write_text(path, out)?
+}

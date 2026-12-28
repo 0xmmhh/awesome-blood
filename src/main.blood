@@ -1,0 +1,141 @@
+/// CLI entry point for Awesome Blood (`blood run -- <command>`).
+namespace awesome
+
+/// `awesome <command> [options]`:
+///   render    Generate README.md from data/catalog.json
+///   check     Validate data/catalog.json and verify README.md is up to date
+///   sync      Refresh GitHub stars and metadata for all catalog repos via `gh api`
+///   discover  Find high-star Blood repos on GitHub not yet in the catalog
+///   stats     Print ecosystem summary statistics
+///   top       Print the top starred Blood repositories
+@derive(cli.Command)
+pub struct Cli {
+    @cli.Command(positional: true, help: "Subcommand: render | check | sync | discover | stats | top", default: "stats")
+    command: str
+    @cli.Command(long: "catalog", short: "c", help: "Path to catalog JSON file", default: "data/catalog.json")
+    catalog: str
+    @cli.Command(long: "readme", short: "r", help: "Path to README.md output file", default: "README.md")
+    readme: str
+    @cli.Command(long: "limit", short: "n", help: "Maximum items for `top` or `discover`", default: "25")
+    limit: u64
+    @cli.Command(long: "min-stars", help: "Minimum GitHub stars for `discover`", default: "10")
+    min_stars: u64
+}
+
+/// Runs a parsed CLI command using injected host & GitHub services.
+pub fn run_cli(args: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio, GitHub } {
+    try {
+        match args.command {
+            "render" => {
+                let cat = load_catalog(args.catalog)?
+                sort_catalog(mut cat)
+                save_catalog(args.catalog, cat)?
+                let md = render_readme(cat)
+                std.sys.write_text(args.readme, md)?
+                std.sys.Stdio.write_out("Rendered ${args.readme} (${cat.repos.len()} projects)\n")?
+                0
+            }
+            "check" => {
+                let cat = load_catalog(args.catalog)?
+                let issues = validate_catalog(cat)
+                let readme_issues = check_readme_matches(cat, args.readme)?
+                for ri in move readme_issues {
+                    issues.push(move ri)
+                }
+                if issues.is_empty() {
+                    let stats = compute_stats(cat)
+                    std.sys.Stdio.write_out("ok: ${stats.repo_count} projects across ${stats.category_count} categories (★ ${format_number(stats.total_community_stars)} community stars)\n")?
+                    0
+                } else {
+                    for issue in issues {
+                        std.sys.Stdio.eprintln("error[${issue.code}] ${issue.subject}: ${issue.message}")
+                    }
+                    1
+                }
+            }
+            "sync" => {
+                let cat = load_catalog(args.catalog)?
+                let updated = sync_catalog(mut cat)
+                save_catalog(args.catalog, cat)?
+                let md = render_readme(cat)
+                std.sys.write_text(args.readme, md)?
+                std.sys.Stdio.write_out("Synced $updated repositories and updated ${args.readme}\n")?
+                0
+            }
+            "discover" => {
+                let cat = load_catalog(args.catalog)?
+                let found = discover_new_repos(cat, args.min_stars, args.limit)?
+                if found.is_empty() {
+                    std.sys.Stdio.write_out("No new Blood repositories found with >= ${args.min_stars} stars.\n")?
+                } else {
+                    for m in found {
+                        std.sys.Stdio.write_out("★ ${format_number(m.stars)}\t${m.full_name}\t${m.description}\n")?
+                    }
+                }
+                0
+            }
+            "stats" => {
+                let cat = load_catalog(args.catalog)?
+                let stats = compute_stats(cat)
+                std.sys.Stdio.write_out("Awesome Blood Ecosystem Stats\n")?
+                std.sys.Stdio.write_out("  Core compiler (anomalyco/blood): ★ ${format_number(stats.blood_stars)}\n")?
+                std.sys.Stdio.write_out("  Curated open-source projects:    ${format_number(stats.repo_count)}\n")?
+                std.sys.Stdio.write_out("  Categories:                      ${stats.category_count}\n")?
+                std.sys.Stdio.write_out("  Combined community stars:        ★ ${format_number(stats.total_community_stars)}\n")?
+                std.sys.Stdio.write_out("  Last synced:                     ${cat.updated_at}\n")?
+                0
+            }
+            "top" => {
+                let cat = load_catalog(args.catalog)?
+                let items = top_repos(cat, args.limit)
+                for i in 0..items.len() {
+                    let r = items[i].clone()
+                    let rank = i + 1
+                    std.sys.Stdio.write_out("$rank. ${r.name} (${r.slug}) — ★ ${format_number(r.stars)}\n")?
+                }
+                0
+            }
+            other => {
+                std.sys.Stdio.eprintln("awesome: unknown command '$other' (expected: render, check, sync, discover, stats, top)")
+                2
+            }
+        }
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("awesome: I/O error on $path")
+            1
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("awesome: invalid UTF-8 input")
+            1
+        }
+        std.json.Bad { expected, .. } => {
+            std.sys.Stdio.eprintln("awesome: invalid JSON (expected $expected)")
+            1
+        }
+        GitHubError.CommandFailed { detail } => {
+            std.sys.Stdio.eprintln("awesome: GitHub CLI failed: $detail")
+            1
+        }
+        GitHubError.ParseFailed { detail } => {
+            std.sys.Stdio.eprintln("awesome: GitHub JSON parse failed: $detail")
+            1
+        }
+        GitHubError.NotFound { slug } => {
+            std.sys.Stdio.eprintln("awesome: repository not found: $slug")
+            1
+        }
+    }
+}
+
+/// Program entry point.
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    try {
+        let parsed = cli.parse<Cli>(std.os.args())?
+        provide { GitHub.GhCli } {
+            run_cli(parsed)
+        }
+    } catch {
+        u => cli.report(u)
+    }
+}
