@@ -1,13 +1,17 @@
 name: Submit a Blood Project
-description: Suggest an open-source Blood project, library, tool, or resource for Awesome Blood.
+description: Suggest an open-source Blood project, library, tool, or resource for Awesome Blood (automatically opens a PR).
 title: "[Project]: "
 labels: ["submission"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a Blood project below. Once opened with the `submission` label, our pure-Blood automation will fetch repository metadata from GitHub, update the catalog, `README.md`, and web directory, and automatically open a pull request for review.
   - type: input
     id: repo
     attributes:
       label: GitHub Repository
-      description: Full GitHub `owner/repo` slug or URL
+      description: Full GitHub `owner/repo` slug or repository URL
       placeholder: owner/project
     validations:
       required: true
@@ -15,19 +19,20 @@ body:
     id: category
     attributes:
       label: Category
+      description: Choose the primary category for this project.
       options:
-        - AI, ML & Agents
-        - Mobile & Native UI
-        - Browsers, Graphics & Media
-        - Databases & Storage
-        - Web, Networking & Distributed Systems
-        - Systems, Compilers & Emulators
-        - Developer Tools, CLI & TUI
-        - Security & Verification
-        - Editors, Packaging & Nix
-        - Libraries & Packages
-        - Games & Creative Coding
-        - Registries, Directories & Awesome Lists
+        - ai-agents — AI, Machine Learning & Coding Agents
+        - ui-mobile — UI Frameworks, Mobile & Desktop Apps
+        - browsers-web — Browsers, Web Frameworks & Networking
+        - databases-data — Databases, Storage & Data Engines
+        - graphics-media — Graphics, Video, 3D & Creative Tools
+        - games-physics — Games & Physics Engines
+        - systems-runtimes — Systems, Compilers, VMs & Language Runtimes
+        - cli-tui — Developer Tools, CLI & TUI
+        - libraries — Libraries & Packages
+        - editors-packaging — Editors, Language Tooling & Nix Packaging
+        - benchmarks-verification — Benchmarks, Verification & Formal Proofs
+        - awesome-registries — Registries, Directories & Awesome Lists
     validations:
       required: true
   - type: textarea
@@ -35,5 +40,6 @@ body:
     attributes:
       label: Concise Description
       description: One objective sentence describing what the project does (ending with a period).
+      placeholder: Fast pure-Blood library for ...
     validations:
       required: true

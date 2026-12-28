@@ -1,0 +1,327 @@
+name: Automated Project Submission PR
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: submit-pr-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  submit-pr:
+    if: contains(github.event.issue.labels.*.name, 'submission')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Parse submission issue
+        id: parse
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import secrets
+          import subprocess
+          import sys
+          import tempfile
+
+          ALLOWED_CATEGORIES = {
+              "ai-agents",
+              "ui-mobile",
+              "browsers-web",
+              "databases-data",
+              "graphics-media",
+              "games-physics",
+              "systems-runtimes",
+              "cli-tui",
+              "libraries",
+              "editors-packaging",
+              "benchmarks-verification",
+              "awesome-registries",
+          }
+
+          body = os.environ.get("ISSUE_BODY", "") or ""
+          issue_number = os.environ.get("ISSUE_NUMBER", "").strip()
+          output_path = os.environ["GITHUB_OUTPUT"]
+
+          def fail_with_comment(reason: str) -> None:
+              msg = (
+                  "Unable to automatically open a PR from this submission issue:\n\n"
+                  f"- {reason}\n\n"
+                  "Please update the issue body using the **Submit a Blood Project** template "
+                  "(with a valid GitHub `owner/repo` slug or URL, one of the listed categories, "
+                  "and a concise description ending with a period) and re-apply the `submission` label."
+              )
+              with tempfile.NamedTemporaryFile("w", encoding="utf-8", delete=False) as tmp:
+                  tmp.write(msg)
+                  comment_path = tmp.name
+              try:
+                  subprocess.run(
+                      ["gh", "issue", "comment", issue_number, "--body-file", comment_path],
+                      check=False,
+                  )
+              finally:
+                  os.unlink(comment_path)
+              print(f"::error::{reason}", file=sys.stderr)
+              sys.exit(1)
+
+          # Parse GitHub Issue Form markdown sections (### Heading)
+          sections: dict[str, str] = {}
+          current_heading = None
+          current_lines: list[str] = []
+          for line in body.splitlines():
+              m = re.match(r"^###\s+(.+?)\s*$", line)
+              if m:
+                  if current_heading is not None:
+                      sections[current_heading] = "\n".join(current_lines).strip()
+                  current_heading = m.group(1).strip().lower()
+                  current_lines = []
+              elif current_heading is not None:
+                  current_lines.append(line)
+          if current_heading is not None:
+              sections[current_heading] = "\n".join(current_lines).strip()
+
+          raw_repo = sections.get("github repository", "").strip()
+          raw_category = sections.get("category", "").strip()
+          raw_desc = sections.get("concise description", "").strip()
+
+          if not raw_repo or raw_repo == "_No response_":
+              fail_with_comment("Missing **GitHub Repository** field.")
+
+          # Normalize repo URL or slug (first non-empty token)
+          repo_line = next((ln.strip() for ln in raw_repo.splitlines() if ln.strip()), "")
+          repo_line = repo_line.strip("`<>\"' ")
+          repo_line = re.sub(r"^https?://(www\.)?github\.com/", "", repo_line, flags=re.IGNORECASE)
+          repo_line = re.sub(r"^github\.com/", "", repo_line, flags=re.IGNORECASE)
+          repo_line = repo_line.split("?")[0].split("#")[0].rstrip("/")
+          if repo_line.endswith(".git"):
+              repo_line = repo_line[:-4]
+          parts = repo_line.split("/")
+          if len(parts) < 2:
+              fail_with_comment(f"Could not parse a valid `owner/repo` slug from `{raw_repo}`.")
+          slug = f"{parts[0]}/{parts[1]}"
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+", slug) or ".." in slug:
+              fail_with_comment(f"Invalid GitHub repository slug `{slug}`.")
+
+          if not raw_category or raw_category == "_No response_":
+              fail_with_comment("Missing **Category** field.")
+          cat_line = next((ln.strip() for ln in raw_category.splitlines() if ln.strip()), "")
+          if " — " in cat_line:
+              category = cat_line.split(" — ", 1)[0].strip()
+          elif " -- " in cat_line:
+              category = cat_line.split(" -- ", 1)[0].strip()
+          else:
+              category = cat_line.split()[0].strip()
+          if category not in ALLOWED_CATEGORIES:
+              fail_with_comment(
+                  f"Unrecognized category `{category}`. Expected one of: "
+                  + ", ".join(sorted(ALLOWED_CATEGORIES))
+                  + "."
+              )
+
+          if not raw_desc or raw_desc == "_No response_":
+              fail_with_comment("Missing **Concise Description** field.")
+          desc = " ".join(raw_desc.split())
+          if not desc:
+              fail_with_comment("Missing **Concise Description** field.")
+
+          sanitized_slug = re.sub(r"[^a-z0-9._-]+", "-", slug.lower()).strip("-")
+          sanitized_slug = re.sub(r"-{2,}", "-", sanitized_slug)
+          branch = f"submit/{sanitized_slug}-{issue_number}"
+
+          def write_output(name: str, value: str) -> None:
+              delim = f"EOF_{secrets.token_hex(16)}"
+              with open(output_path, "a", encoding="utf-8") as fh:
+                  fh.write(f"{name}<<{delim}\n{value}\n{delim}\n")
+
+          write_output("slug", slug)
+          write_output("category", category)
+          write_output("description", desc)
+          write_output("branch", branch)
+          print(f"Parsed submission: slug={slug}, category={category}, branch={branch}")
+          PY
+
+      - name: Check for existing open submission PR
+        id: check_existing
+        env:
+          BRANCH: ${{ steps.parse.outputs.branch }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXISTING_PR="$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // ""')"
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Open PR already exists for branch $BRANCH: $EXISTING_PR"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Clang and LLD
+        if: steps.check_existing.outputs.skip != 'true'
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+
+      - name: Install Blood toolchain
+        if: steps.check_existing.outputs.skip != 'true'
+        run: |
+          curl -fsSL https://blood-lang.org/install.sh | sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Submit project, rebuild site, and verify with Blood
+        id: submit
+        if: steps.check_existing.outputs.skip != 'true'
+        env:
+          SLUG: ${{ steps.parse.outputs.slug }}
+          CATEGORY: ${{ steps.parse.outputs.category }}
+          DESC: ${{ steps.parse.outputs.description }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          LOG_FILE="$(mktemp)"
+          {
+            echo "$ blood run -- submit --slug \"$SLUG\" --category \"$CATEGORY\" --description \"$DESC\""
+            blood run -- submit --slug "$SLUG" --category "$CATEGORY" --description "$DESC"
+          } >"$LOG_FILE" 2>&1
+          STATUS=$?
+
+          if [ "$STATUS" -eq 0 ]; then
+            {
+              echo ""
+              echo "$ blood run -- site"
+              blood run -- site
+            } >>"$LOG_FILE" 2>&1
+            STATUS=$?
+          fi
+
+          if [ "$STATUS" -eq 0 ]; then
+            {
+              echo ""
+              echo "$ blood run -- check"
+              blood run -- check
+            } >>"$LOG_FILE" 2>&1
+            STATUS=$?
+          fi
+
+          if [ "$STATUS" -eq 0 ]; then
+            {
+              echo ""
+              echo "$ blood test"
+              blood test
+            } >>"$LOG_FILE" 2>&1
+            STATUS=$?
+          fi
+
+          cat "$LOG_FILE"
+
+          if [ "$STATUS" -ne 0 ]; then
+            COMMENT_FILE="$(mktemp)"
+            python3 - "$LOG_FILE" "$COMMENT_FILE" <<'PY'
+          import os
+          import sys
+
+          log_path, comment_path = sys.argv[1], sys.argv[2]
+          slug = os.environ.get("SLUG", "")
+          category = os.environ.get("CATEGORY", "")
+          with open(log_path, "r", encoding="utf-8", errors="replace") as fh:
+              log_text = fh.read().strip()
+          if len(log_text) > 3500:
+              log_text = log_text[-3500:]
+          body = (
+              f"Automated submission for `{slug}` (category `{category}`) failed during Blood validation:\n\n"
+              "```text\n"
+              f"{log_text}\n"
+              "```\n\n"
+              "Please check that the repository exists publicly on GitHub, is not already listed in `data/catalog.json`, "
+              "and has a concise description ending with a period (`.`). You can edit the issue and re-apply the `submission` label to retry."
+          )
+          with open(comment_path, "w", encoding="utf-8") as fh:
+              fh.write(body)
+          PY
+            gh issue comment "$ISSUE_NUMBER" --body-file "$COMMENT_FILE" || true
+            rm -f "$LOG_FILE" "$COMMENT_FILE"
+            exit "$STATUS"
+          fi
+
+          rm -f "$LOG_FILE"
+
+      - name: Commit, push branch, open PR, and comment on issue
+        if: steps.check_existing.outputs.skip != 'true'
+        env:
+          SLUG: ${{ steps.parse.outputs.slug }}
+          CATEGORY: ${{ steps.parse.outputs.category }}
+          DESC: ${{ steps.parse.outputs.description }}
+          BRANCH: ${{ steps.parse.outputs.branch }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add data/catalog.json README.md docs/index.html
+
+          if git diff --cached --quiet; then
+            COMMENT_FILE="$(mktemp)"
+            printf 'No catalog changes were produced for `%s` (it may already be listed in `data/catalog.json`).\n' "$SLUG" > "$COMMENT_FILE"
+            gh issue comment "$ISSUE_NUMBER" --body-file "$COMMENT_FILE"
+            rm -f "$COMMENT_FILE"
+            exit 0
+          fi
+
+          git commit -m "feat(catalog): add ${SLUG}"
+          git push --force-with-lease -u origin "$BRANCH"
+
+          PR_BODY_FILE="$(mktemp)"
+          python3 - "$PR_BODY_FILE" <<'PY'
+          import os
+          import sys
+
+          pr_body_path = sys.argv[1]
+          slug = os.environ["SLUG"]
+          category = os.environ["CATEGORY"]
+          desc = os.environ["DESC"]
+          issue_number = os.environ["ISSUE_NUMBER"]
+          issue_user = os.environ["ISSUE_USER"]
+
+          body = (
+              f"Automated project submission requested by @{issue_user}.\n\n"
+              f"- **Repository:** https://github.com/{slug}\n"
+              f"- **Category:** `{category}`\n"
+              f"- **Description:** {desc}\n\n"
+              "Generated and verified with:\n"
+              "- `blood run -- submit`\n"
+              "- `blood run -- site`\n"
+              "- `blood run -- check`\n"
+              "- `blood test`\n\n"
+              f"Closes #{issue_number}\n"
+          )
+          with open(pr_body_path, "w", encoding="utf-8") as fh:
+              fh.write(body)
+          PY
+
+          PR_URL="$(gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "feat(catalog): add ${SLUG}" \
+            --body-file "$PR_BODY_FILE")"
+
+          COMMENT_FILE="$(mktemp)"
+          printf 'Thanks for the submission! Opened pull request %s for maintainer review.\n' "$PR_URL" > "$COMMENT_FILE"
+          gh issue comment "$ISSUE_NUMBER" --body-file "$COMMENT_FILE"
+
+          rm -f "$PR_BODY_FILE" "$COMMENT_FILE"

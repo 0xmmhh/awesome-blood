@@ -9,11 +9,30 @@ pub enum GitHubError {
     NotFound { slug: str }
 }
 
+/// Validation or conflict failure returned by `submit_repo`.
+@derive(Eq, Show)
+pub enum SubmitError {
+    Duplicate { slug: str }
+    InvalidSlug { slug: str }
+    UnknownCategory { category: str }
+    EmptyDescription
+}
+
+/// Input parameters for submitting a new repository to the catalog.
+@derive(Eq, Show)
+pub struct Submission {
+    pub slug: str
+    pub category: str
+    pub description: str
+    pub name: str = ""
+}
+
 /// Service interface for querying GitHub repository metadata and search results.
 /// Tests swap this with `GitHub.Fake` without touching the network or subprocesses.
 pub service GitHub {
     fn fetch_repo(slug: str) -> RepoMeta fails { GitHubError }
     fn search_repos(query: str, limit: u64) -> Vec<RepoMeta> fails { GitHubError }
+    fn fetch_toolchain(slug: str) -> str
 }
 
 @derive(std.Json)
@@ -49,6 +68,23 @@ priv fn payload_to_meta(p: GhRepoPayload) -> RepoMeta {
         homepage: (p.homepage ?? "").trim(),
         license: clean_lic.clone(),
         archived: p.archived,
+    }
+}
+
+priv fn fetch_raw_file(slug: str, file_path: str) -> str needs { std.sys.Process } {
+    let cmd = std.sys.command("gh")
+    std.sys.arg(mut cmd, "api")
+    std.sys.arg(mut cmd, "-H")
+    std.sys.arg(mut cmd, "Accept: application/vnd.github.raw+json")
+    std.sys.arg(mut cmd, "repos/$slug/contents/$file_path")
+    let out: Option<std.sys.Output> = try {
+        Option.Some(std.sys.Process.run(cmd)?)
+    } catch {
+        std.sys.IoError { .. } | std.sys.Nonzero { .. } => .None
+    }
+    match out {
+        .Some(o) => o.stdout
+        .None => ""
     }
 }
 
@@ -106,10 +142,20 @@ pub layer GitHub.GhCli: GitHub needs { std.sys.Process } {
         }
         res
     }
+
+    fn fetch_toolchain(slug: str) -> str {
+        let pkg_text = fetch_raw_file(slug, "package.blood")
+        let pin = parse_toolchain_pin(pkg_text)
+        if !pin.is_empty() {
+            return pin
+        }
+        let ws_text = fetch_raw_file(slug, "workspace.blood")
+        parse_toolchain_pin(ws_text)
+    }
 }
 
 /// Deterministic in-memory `GitHub` layer for hermetic unit tests.
-pub layer GitHub.Fake(repos: Map<str, RepoMeta>, discovered: Vec<RepoMeta>): GitHub {
+pub layer GitHub.Fake(repos: Map<str, RepoMeta>, discovered: Vec<RepoMeta>, toolchains: Map<str, str>): GitHub {
     fn fetch_repo(slug: str) -> RepoMeta fails { GitHubError } {
         let key = to_ascii_lower(slug)
         if repos.get_cloned(key) is .Some(m) {
@@ -123,11 +169,25 @@ pub layer GitHub.Fake(repos: Map<str, RepoMeta>, discovered: Vec<RepoMeta>): Git
         let n = std.num.min(discovered.len(), limit)
         discovered.slice(0, n)
     }
+
+    fn fetch_toolchain(slug: str) -> str {
+        let key = to_ascii_lower(slug)
+        toolchains.get_cloned(key) ?? ""
+    }
 }
 
-/// Refreshes star counts, license, archived flag, and homepage for every repo in `cat`.
+priv fn valid_homepage(raw: str) -> str {
+    let trimmed = raw.trim()
+    if trimmed.starts_with("https://") || trimmed.starts_with("http://") {
+        trimmed
+    } else {
+        ""
+    }
+}
+
+/// Refreshes star counts, star deltas, toolchain pins, license, archived flag, and homepage for every repo in `cat`.
 /// Returns the number of repositories updated.
-pub fn sync_catalog(mut cat: Catalog) -> u64 needs { GitHub } {
+pub fn sync_catalog(mut cat: Catalog, history: StarHistory) -> u64 needs { GitHub } {
     let blood_meta: Option<RepoMeta> = try {
         Option.Some(GitHub.fetch_repo("anomalyco/blood")?)
     } catch {
@@ -135,6 +195,11 @@ pub fn sync_catalog(mut cat: Catalog) -> u64 needs { GitHub } {
     }
     if blood_meta is .Some(m) {
         cat.blood_stars = m.stars
+    }
+
+    let prev_stars: Map<str, u64> = Map.new()
+    history.stars.for_each { k, v =>
+        prev_stars.insert(to_ascii_lower(k), v)
     }
 
     let updated: u64 = 0
@@ -151,14 +216,100 @@ pub fn sync_catalog(mut cat: Catalog) -> u64 needs { GitHub } {
             if !meta.license.is_empty() {
                 cat.repos[i].license = meta.license.clone()
             }
-            if !meta.homepage.is_empty() && cat.repos[i].homepage.is_empty() {
-                cat.repos[i].homepage = meta.homepage.clone()
+            let hp = valid_homepage(meta.homepage)
+            if !hp.is_empty() && cat.repos[i].homepage.is_empty() {
+                cat.repos[i].homepage = hp
+            }
+            let key = to_ascii_lower(slug)
+            if prev_stars.get_cloned(key) is .Some(prev) {
+                cat.repos[i].stars_delta = meta.stars.to_i64() - prev.to_i64()
+            } else {
+                cat.repos[i].stars_delta = 0
+            }
+            let tc = GitHub.fetch_toolchain(slug)
+            if !tc.is_empty() {
+                cat.repos[i].toolchain = tc
             }
             updated += 1
         }
     }
     sort_catalog(mut cat)
     updated
+}
+
+/// Validates and adds a new repository to `cat` by fetching live metadata and toolchain pin from GitHub.
+pub fn submit_repo(mut cat: Catalog, req: Submission) -> Repo needs { GitHub } fails { GitHubError, SubmitError } {
+    let clean_slug = req.slug.trim()
+    if !is_valid_slug(clean_slug) {
+        fail .InvalidSlug { slug: clean_slug }
+    }
+    let clean_cat = req.category.trim()
+    let cat_exists = for c in cat.categories {
+        if c.id == clean_cat {
+            break true
+        }
+    } else {
+        false
+    }
+    if !cat_exists {
+        fail .UnknownCategory { category: clean_cat }
+    }
+    let clean_desc = req.description.trim()
+    if clean_desc.is_empty() {
+        fail .EmptyDescription
+    }
+    let final_desc = clean_desc.clone()
+    if !final_desc.ends_with(".") {
+        final_desc.push(".")
+    }
+    let lower_slug = to_ascii_lower(clean_slug)
+    for r in cat.repos {
+        if to_ascii_lower(r.slug) == lower_slug {
+            fail .Duplicate { slug: clean_slug }
+        }
+    }
+
+    let meta = GitHub.fetch_repo(clean_slug)?
+    let canonical_slug = if is_valid_slug(meta.full_name) {
+        meta.full_name.clone()
+    } else {
+        clean_slug.clone()
+    }
+    let canonical_lower = to_ascii_lower(canonical_slug)
+    for r in cat.repos {
+        if to_ascii_lower(r.slug) == canonical_lower {
+            fail .Duplicate { slug: canonical_slug }
+        }
+    }
+
+    let tc = GitHub.fetch_toolchain(canonical_slug)
+    let clean_name = req.name.trim()
+    let repo_name = if !clean_name.is_empty() {
+        clean_name
+    } else {
+        let parts = canonical_slug.split("/")
+        if parts.len() == 2 {
+            parts[1].clone()
+        } else {
+            canonical_slug.clone()
+        }
+    }
+
+    let added = Repo {
+        name: repo_name,
+        slug: canonical_slug,
+        category: clean_cat,
+        description: final_desc,
+        stars: meta.stars,
+        homepage: valid_homepage(meta.homepage),
+        license: meta.license.clone(),
+        archived: meta.archived,
+        toolchain: tc,
+        stars_delta: 0,
+    }
+    cat.repos.push(added.clone())
+    sort_catalog(mut cat)
+    added
 }
 
 /// Searches GitHub for Blood-lang repositories not already present in `cat` with at least `min_stars`.

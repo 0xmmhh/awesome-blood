@@ -12,9 +12,17 @@ priv fn badge_value(s: str) -> str {
 
 priv fn render_repo_bullet(mut out: std.bytes.Bytes, r: Repo) {
     let stars = format_number(r.stars)
-    let line = "- [${r.name}](https://github.com/${r.slug}) (`★ $stars`)"
+    let line = if r.stars_delta > 0 {
+        let delta = format_number(r.stars_delta.to_u64())
+        "- [${r.name}](https://github.com/${r.slug}) (`★ $stars` · `+$delta`)"
+    } else {
+        "- [${r.name}](https://github.com/${r.slug}) (`★ $stars`)"
+    }
     if !r.license.is_empty() {
         line.push(" · `${r.license}`")
+    }
+    if !r.toolchain.is_empty() {
+        line.push(" · `blood ${r.toolchain}`")
     }
     line.push(" - ${r.description}")
     if !r.homepage.is_empty() {
@@ -67,9 +75,13 @@ pub fn render_readme(cat: Catalog) -> str {
     push_line(mut out, "")
 
     // Contents / TOC
+    let rising = rising_repos(cat, 10)
     push_line(mut out, "## Contents")
     push_line(mut out, "")
     push_line(mut out, "- [Top Starred Projects](#top-starred-projects)")
+    if !rising.is_empty() {
+        push_line(mut out, "- [Rising Stars](#rising-stars)")
+    }
     push_line(mut out, "- [Official & Getting Started](#official--getting-started)")
     for c in cat.categories {
         let items = repos_in_category(cat, c.id)
@@ -101,6 +113,26 @@ pub fn render_readme(cat: Catalog) -> str {
         push_line(mut out, "| $rank | [**${r.name}**](https://github.com/${r.slug}) | ★ $stars | $cat_title | $safe_desc |")
     }
     push_line(mut out, "")
+
+    // Rising Stars (shown when star deltas are positive)
+    if !rising.is_empty() {
+        push_line(mut out, "## Rising Stars")
+        push_line(mut out, "")
+        push_line(mut out, "Fastest-growing open-source community Blood projects by recent GitHub star gains.")
+        push_line(mut out, "")
+        push_line(mut out, "| Rank | Project | Gain | Total Stars | Category | Description |")
+        push_line(mut out, "| ---: | --- | ---: | ---: | --- | --- |")
+        for i in 0..rising.len() {
+            let r = rising[i].clone()
+            let rank = i + 1
+            let gain = format_number(r.stars_delta.to_u64())
+            let stars = format_number(r.stars)
+            let cat_title = category_title(cat, r.category)
+            let safe_desc = r.description.replace("|", "\\|")
+            push_line(mut out, "| $rank | [**${r.name}**](https://github.com/${r.slug}) | +$gain ★ | ★ $stars | $cat_title | $safe_desc |")
+        }
+        push_line(mut out, "")
+    }
 
     // Official & Getting Started
     push_line(mut out, "## Official & Getting Started")
@@ -146,7 +178,7 @@ pub fn render_readme(cat: Catalog) -> str {
     // Pure-Blood CLI Tooling
     push_line(mut out, "## Pure-Blood CLI Tooling")
     push_line(mut out, "")
-    push_line(mut out, "This repository's catalog validator, GitHub star synchronizer, repository discoverer, and `README.md` generator are written in **100% pure Blood** (zero Python, Node.js, or Rust scripts).")
+    push_line(mut out, "This repository's catalog validator, GitHub star synchronizer, project submitter, static web directory generator, repository discoverer, and `README.md` generator are written in **100% pure Blood** (zero Python, Node.js, or Rust scripts).")
     push_line(mut out, "")
     push_line(mut out, "```sh")
     push_line(mut out, "# Typecheck, lint, and run all unit & property tests")
@@ -160,8 +192,14 @@ pub fn render_readme(cat: Catalog) -> str {
     push_line(mut out, "# Regenerate README.md from data/catalog.json")
     push_line(mut out, "blood run -- render")
     push_line(mut out, "")
-    push_line(mut out, "# Sync live GitHub star counts & metadata via `gh api`")
+    push_line(mut out, "# Sync live GitHub star counts, toolchain pins & star deltas via `gh api`")
     push_line(mut out, "blood run -- sync")
+    push_line(mut out, "")
+    push_line(mut out, "# Submit a new Blood project via GitHub API, sort catalog, and update README.md")
+    push_line(mut out, "blood run -- submit --slug owner/repo --category libraries --description \"One-line summary.\"")
+    push_line(mut out, "")
+    push_line(mut out, "# Generate the static searchable web directory (docs/index.html)")
+    push_line(mut out, "blood run -- site")
     push_line(mut out, "")
     push_line(mut out, "# Discover high-star Blood repos not yet in the catalog")
     push_line(mut out, "blood run -- discover --min-stars 10")
@@ -175,11 +213,20 @@ pub fn render_readme(cat: Catalog) -> str {
     // Contributing & License
     push_line(mut out, "## Contributing")
     push_line(mut out, "")
-    push_line(mut out, "Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request:")
+    push_line(mut out, "Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting:")
     push_line(mut out, "")
-    push_line(mut out, "1. Add your project to [`data/catalog.json`](data/catalog.json) with an accurate description ending in a period (`.`).")
-    push_line(mut out, "2. Run `blood run -- render` to regenerate `README.md`.")
-    push_line(mut out, "3. Run `blood run -- check` and `blood test` to verify formatting, uniqueness, and sorting.")
+    push_line(mut out, "- **Zero-Friction Issue Submission:** Open a [Submit a Blood Project](https://github.com/devswha/awesome-blood/issues/new?template=submit-project.yml) issue — our pure-Blood automation fetches live GitHub metadata, updates `data/catalog.json` and `README.md`, and opens a PR automatically.")
+    push_line(mut out, "- **Manual Pull Request:** Run `blood run -- submit --slug owner/repo --category <id> --description \"One-line summary.\"` (or edit [`data/catalog.json`](data/catalog.json) directly), then run `blood run -- render`, `blood run -- check`, and `blood test`.")
+    push_line(mut out, "")
+    push_line(mut out, "### Show Off Your Listing")
+    push_line(mut out, "")
+    push_line(mut out, "If your project is listed in Awesome Blood, feel free to display the Mentioned badge in your repository's `README.md`:")
+    push_line(mut out, "")
+    push_line(mut out, "[![Mentioned in Awesome Blood](https://awesome.re/mentioned-badge.svg)](https://github.com/devswha/awesome-blood)")
+    push_line(mut out, "")
+    push_line(mut out, "```markdown")
+    push_line(mut out, "[![Mentioned in Awesome Blood](https://awesome.re/mentioned-badge.svg)](https://github.com/devswha/awesome-blood)")
+    push_line(mut out, "```")
     push_line(mut out, "")
     push_line(mut out, "## License")
     push_line(mut out, "")

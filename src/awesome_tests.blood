@@ -88,28 +88,33 @@ test "validate_catalog catches duplicates, missing period, and unknown category"
     assert codes.contains("missing_period")
 }
 
+priv fn test_cli(command: str) -> Cli {
+    Cli {
+        command: command.clone(),
+        catalog: "data/catalog.json",
+        readme: "README.md",
+        history: "data/history.json",
+        slug: "",
+        category: "",
+        description: "",
+        name: "",
+        out: "docs/index.html",
+        limit: 25,
+        min_stars: 10,
+    }
+}
+
 test "render and check roundtrip cleanly in MemFs" {
     let fake_repos: Map<str, RepoMeta> = Map.new()
     let fake_disc: Vec<RepoMeta> = []
-    provide { std.sys.MemFs, std.sys.Stdio.Capture, GitHub.Fake(fake_repos, fake_disc) } {
+    let fake_tc: Map<str, str> = Map.new()
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, GitHub.Fake(fake_repos, fake_disc, fake_tc) } {
         std.sys.Fs.make_dir_all("data")?
         let cat = sample_catalog()
         save_catalog("data/catalog.json", cat)?
-        let render_rc = run_cli(Cli {
-            command: "render",
-            catalog: "data/catalog.json",
-            readme: "README.md",
-            limit: 25,
-            min_stars: 10,
-        })
+        let render_rc = run_cli(test_cli("render"))
         assert render_rc == 0
-        let check_rc = run_cli(Cli {
-            command: "check",
-            catalog: "data/catalog.json",
-            readme: "README.md",
-            limit: 25,
-            min_stars: 10,
-        })
+        let check_rc = run_cli(test_cli("check"))
         assert check_rc == 0
         let md = std.sys.Fs.read_text("README.md")?
         assert md.contains("Awesome Blood")
@@ -129,20 +134,274 @@ test "sync updates stars and re-sorts catalog via fake GitHub service" {
         RepoMeta { full_name: "orhun/batatui", description: "Already known.", stars: 500 },
         RepoMeta { full_name: "tiny/project", description: "Too few stars.", stars: 2 },
     ]
-    provide { GitHub.Fake(fake_repos, fake_disc) } {
+    let fake_tc: Map<str, str> = Map.new()
+    fake_tc.insert("heman10x-ngu/llama.blood", "0.0.25")
+    fake_tc.insert("orhun/batatui", "0.0.24")
+    provide { GitHub.Fake(fake_repos, fake_disc, fake_tc) } {
         let cat = sample_catalog()
-        let updated = sync_catalog(mut cat)
+        let history = snapshot_history(cat)
+        let updated = sync_catalog(mut cat, history)
         assert updated == 2
         assert cat.blood_stars == 20000
         // batatui now has 500 stars > llama.blood's 250 stars, so it must sort first
         assert cat.repos[0].slug == "orhun/batatui"
         assert cat.repos[0].stars == 500
+        assert cat.repos[0].stars_delta == 399
+        assert cat.repos[0].toolchain == "0.0.24"
         assert cat.repos[1].slug == "Heman10x-NGU/llama.blood"
         assert cat.repos[1].stars == 250
+        assert cat.repos[1].stars_delta == 9
+        assert cat.repos[1].toolchain == "0.0.25"
 
         let discovered = discover_new_repos(cat, 10, 50)?
         assert discovered.len() == 1
         assert discovered[0].full_name == "0xkernveil/BloodDB"
+    }
+}
+
+test "parse_toolchain_pin extracts toolchain version from manifests" {
+    let pkg = "/// Awesome\nPackage {\n    name: \"awesome\"\n    toolchain: \"0.0.25\"\n}\n"
+    assert parse_toolchain_pin(pkg) == "0.0.25"
+
+    let ws = "Workspace {\n    members: [\"a\"]\n    toolchain: \"0.0.24\", // pinned\n}\n"
+    assert parse_toolchain_pin(ws) == "0.0.24"
+
+    let commented = "// toolchain: \"0.0.10\"\nPackage {\n    name: \"x\"\n    toolchain: \"0.0.25\"\n}\n"
+    assert parse_toolchain_pin(commented) == "0.0.25"
+
+    let missing = "Package {\n    name: \"no-pin\"\n}\n"
+    assert parse_toolchain_pin(missing) == ""
+    assert parse_toolchain_pin("") == ""
+}
+
+test "StarHistory roundtrips and computes positive, negative, and zero deltas" {
+    let fake_repos: Map<str, RepoMeta> = Map.new()
+    fake_repos.insert("heman10x-ngu/llama.blood", RepoMeta { full_name: "Heman10x-NGU/llama.blood", stars: 260 })
+    fake_repos.insert("orhun/batatui", RepoMeta { full_name: "orhun/batatui", stars: 95 })
+    fake_repos.insert("dev/newcomer", RepoMeta { full_name: "dev/newcomer", stars: 30 })
+    let fake_disc: Vec<RepoMeta> = []
+    let fake_tc: Map<str, str> = Map.new()
+
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, GitHub.Fake(fake_repos, fake_disc, fake_tc) } {
+        std.sys.Fs.make_dir_all("data")?
+        let cat = sample_catalog()
+        cat.repos.push(Repo {
+            name: "newcomer",
+            slug: "dev/newcomer",
+            category: "tui-cli",
+            description: "Brand new tool.",
+            stars: 20,
+        })
+
+        // Save history containing only the original two repos (not dev/newcomer)
+        let prev_stars: Map<str, u64> = Map.new()
+        prev_stars.insert("Heman10x-NGU/llama.blood", 241)
+        prev_stars.insert("orhun/batatui", 101)
+        save_history("data/history.json", StarHistory { updated_at: "2026-12-27", stars: prev_stars })?
+
+        let loaded = load_history("data/history.json")?
+        assert loaded.updated_at == "2026-12-27"
+
+        let updated = sync_catalog(mut cat, loaded)
+        assert updated == 3
+
+        let delta_by_slug: Map<str, i64> = Map.new()
+        for r in cat.repos {
+            delta_by_slug.insert(to_ascii_lower(r.slug), r.stars_delta)
+        }
+        assert delta_by_slug.get_cloned("heman10x-ngu/llama.blood") == .Some(19)
+        assert delta_by_slug.get_cloned("orhun/batatui") == .Some(-6)
+        assert delta_by_slug.get_cloned("dev/newcomer") == .Some(0)
+    }
+}
+
+test "sync CLI creates baseline history when missing" {
+    let fake_repos: Map<str, RepoMeta> = Map.new()
+    fake_repos.insert("anomalyco/blood", RepoMeta { full_name: "anomalyco/blood", stars: 16700 })
+    fake_repos.insert("heman10x-ngu/llama.blood", RepoMeta { full_name: "Heman10x-NGU/llama.blood", stars: 253, license: "MIT" })
+    fake_repos.insert("orhun/batatui", RepoMeta { full_name: "orhun/batatui", stars: 101, license: "MIT" })
+    let fake_disc: Vec<RepoMeta> = []
+    let fake_tc: Map<str, str> = Map.new()
+    fake_tc.insert("heman10x-ngu/llama.blood", "0.0.25")
+
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, GitHub.Fake(fake_repos, fake_disc, fake_tc) } {
+        std.sys.Fs.make_dir_all("data")?
+        save_catalog("data/catalog.json", sample_catalog())?
+        assert !std.sys.Fs.exists("data/history.json")?
+
+        let rc = run_cli(test_cli("sync"))
+        assert rc == 0
+        assert std.sys.Fs.exists("data/history.json")?
+
+        let reloaded = load_catalog("data/catalog.json")?
+        assert reloaded.repos[0].slug == "Heman10x-NGU/llama.blood"
+        assert reloaded.repos[0].stars == 253
+        assert reloaded.repos[0].stars_delta == 12
+        assert reloaded.repos[0].toolchain == "0.0.25"
+    }
+}
+
+test "rising_repos filters and sorts by delta, then stars, then slug" {
+    let cat = Catalog {
+        updated_at: "2026-12-28",
+        blood_stars: 16692,
+        official: [],
+        categories: [Category { id: "ai-ml", title: "AI", description: "" }],
+        repos: [
+            Repo { name: "archived-hot", slug: "org/archived", category: "ai-ml", description: "Archived.", stars: 999, archived: true, stars_delta: 500 },
+            Repo { name: "flat", slug: "org/flat", category: "ai-ml", description: "Flat.", stars: 100, stars_delta: 0 },
+            Repo { name: "falling", slug: "org/falling", category: "ai-ml", description: "Falling.", stars: 100, stars_delta: -5 },
+            Repo { name: "tie-b", slug: "org/zeta", category: "ai-ml", description: "Zeta.", stars: 50, stars_delta: 10 },
+            Repo { name: "tie-a", slug: "org/alpha", category: "ai-ml", description: "Alpha.", stars: 50, stars_delta: 10 },
+            Repo { name: "tie-hi", slug: "org/high", category: "ai-ml", description: "High.", stars: 200, stars_delta: 10 },
+            Repo { name: "top-gain", slug: "org/rocket", category: "ai-ml", description: "Rocket.", stars: 80, stars_delta: 25 },
+        ],
+    }
+    let rising = rising_repos(cat, 10)
+    assert rising.len() == 4
+    assert rising[0].slug == "org/rocket"
+    assert rising[1].slug == "org/high"
+    assert rising[2].slug == "org/alpha"
+    assert rising[3].slug == "org/zeta"
+
+    let top2 = rising_repos(cat, 2)
+    assert top2.len() == 2
+    assert top2[0].slug == "org/rocket"
+    assert top2[1].slug == "org/high"
+}
+
+test "render_readme shows Rising Stars, toolchain, star delta, and Mentioned badge" {
+    // Without rising repos, Rising Stars section is omitted
+    let base_cat = sample_catalog()
+    let base_md = render_readme(base_cat)
+    assert !base_md.contains("## Rising Stars")
+    assert !base_md.contains("- [Rising Stars](#rising-stars)")
+    assert base_md.contains("### Show Off Your Listing")
+    assert base_md.contains("[![Mentioned in Awesome Blood](https://awesome.re/mentioned-badge.svg)](https://github.com/devswha/awesome-blood)")
+    assert base_md.contains("blood run -- submit")
+    assert base_md.contains("blood run -- site")
+
+    // With positive stars_delta and toolchain, Rising Stars and bullet annotations appear
+    let hot_cat = sample_catalog()
+    hot_cat.repos[0].stars_delta = 12
+    hot_cat.repos[0].toolchain = "0.0.25"
+    let hot_md = render_readme(hot_cat)
+    assert hot_md.contains("- [Rising Stars](#rising-stars)")
+    assert hot_md.contains("## Rising Stars")
+    assert hot_md.contains("| 1 | [**llama.blood**](https://github.com/Heman10x-NGU/llama.blood) | +12 ★ | ★ 241 | AI & Machine Learning |")
+    assert hot_md.contains("(`★ 241` · `+12`)")
+    assert hot_md.contains(" · `blood 0.0.25`")
+}
+
+test "submit CLI adds repo end-to-end and rejects duplicates in MemFs" {
+    let fake_repos: Map<str, RepoMeta> = Map.new()
+    fake_repos.insert("0xkernveil/blooddb", RepoMeta {
+        full_name: "0xkernveil/BloodDB",
+        description: "Versioned embedded database in Blood.",
+        stars: 139,
+        homepage: "https://blooddb.dev",
+        license: "Apache-2.0",
+        archived: false,
+    })
+    fake_repos.insert("dev/custom-pkg", RepoMeta {
+        full_name: "dev/custom-pkg",
+        description: "Custom package.",
+        stars: 42,
+        license: "MIT",
+    })
+    let fake_disc: Vec<RepoMeta> = []
+    let fake_tc: Map<str, str> = Map.new()
+    fake_tc.insert("0xkernveil/blooddb", "0.0.25")
+
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, GitHub.Fake(fake_repos, fake_disc, fake_tc) } {
+        std.sys.Fs.make_dir_all("data")?
+        save_catalog("data/catalog.json", sample_catalog())?
+
+        let submit_args = test_cli("submit")
+        submit_args.slug = "0xkernveil/BloodDB"
+        submit_args.category = "ai-ml"
+        submit_args.description = "Versioned database in Blood"
+        let rc = run_cli(submit_args)
+        assert rc == 0
+
+        let check_rc = run_cli(test_cli("check"))
+        assert check_rc == 0
+
+        let cat = load_catalog("data/catalog.json")?
+        assert cat.repos.len() == 3
+        // Sorted by stars: llama.blood (241), BloodDB (139), batatui (101)
+        assert cat.repos[1].slug == "0xkernveil/BloodDB"
+        assert cat.repos[1].name == "BloodDB"
+        assert cat.repos[1].description == "Versioned database in Blood."
+        assert cat.repos[1].toolchain == "0.0.25"
+        assert cat.repos[1].license == "Apache-2.0"
+        assert cat.repos[1].homepage == "https://blooddb.dev"
+
+        let md = std.sys.Fs.read_text("README.md")?
+        assert md.contains("0xkernveil/BloodDB")
+        assert md.contains("blood 0.0.25")
+
+        // Submitting with an explicit --name override uses the custom display name
+        let named_args = test_cli("submit")
+        named_args.slug = "dev/custom-pkg"
+        named_args.category = "tui-cli"
+        named_args.description = "Custom named package."
+        named_args.name = "CustomPkg"
+        assert run_cli(named_args) == 0
+        let cat_named = load_catalog("data/catalog.json")?
+        assert cat_named.repos.len() == 4
+        assert cat_named.repos[3].name == "CustomPkg"
+        assert cat_named.repos[3].slug == "dev/custom-pkg"
+
+        // Submitting the same repo again (different casing) must fail as duplicate
+        let dup_args = test_cli("submit")
+        dup_args.slug = "0XKERNVEIL/blooddb"
+        dup_args.category = "ai-ml"
+        dup_args.description = "Duplicate entry."
+        let dup_rc = run_cli(dup_args)
+        assert dup_rc == 1
+
+        // Direct submit_repo error cases
+        let cat2 = load_catalog("data/catalog.json")?
+        let got_dup = try {
+            let _ = submit_repo(mut cat2, Submission { slug: "0xkernveil/blooddb", category: "ai-ml", description: "Dup." })?
+            false
+        } catch {
+            SubmitError.Duplicate { .. } => true
+            SubmitError.InvalidSlug { .. } | SubmitError.UnknownCategory { .. } | SubmitError.EmptyDescription => false
+            GitHubError.NotFound { .. } | GitHubError.CommandFailed { .. } | GitHubError.ParseFailed { .. } => false
+        }
+        assert got_dup
+
+        let got_bad_slug = try {
+            let _ = submit_repo(mut cat2, Submission { slug: "not-a-slug", category: "ai-ml", description: "Desc." })?
+            false
+        } catch {
+            SubmitError.InvalidSlug { .. } => true
+            SubmitError.Duplicate { .. } | SubmitError.UnknownCategory { .. } | SubmitError.EmptyDescription => false
+            GitHubError.NotFound { .. } | GitHubError.CommandFailed { .. } | GitHubError.ParseFailed { .. } => false
+        }
+        assert got_bad_slug
+
+        let got_bad_cat = try {
+            let _ = submit_repo(mut cat2, Submission { slug: "new/repo", category: "missing-cat", description: "Desc." })?
+            false
+        } catch {
+            SubmitError.UnknownCategory { .. } => true
+            SubmitError.Duplicate { .. } | SubmitError.InvalidSlug { .. } | SubmitError.EmptyDescription => false
+            GitHubError.NotFound { .. } | GitHubError.CommandFailed { .. } | GitHubError.ParseFailed { .. } => false
+        }
+        assert got_bad_cat
+
+        let got_empty_desc = try {
+            let _ = submit_repo(mut cat2, Submission { slug: "new/repo", category: "ai-ml", description: "   " })?
+            false
+        } catch {
+            SubmitError.EmptyDescription => true
+            SubmitError.Duplicate { .. } | SubmitError.InvalidSlug { .. } | SubmitError.UnknownCategory { .. } => false
+            GitHubError.NotFound { .. } | GitHubError.CommandFailed { .. } | GitHubError.ParseFailed { .. } => false
+        }
+        assert got_empty_desc
     }
 }
 

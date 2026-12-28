@@ -4,18 +4,32 @@ namespace awesome
 /// `awesome <command> [options]`:
 ///   render    Generate README.md from data/catalog.json
 ///   check     Validate data/catalog.json and verify README.md is up to date
-///   sync      Refresh GitHub stars and metadata for all catalog repos via `gh api`
+///   sync      Refresh GitHub stars, toolchain pins, and star deltas via `gh api`
+///   submit    Add a new repository via GitHub API, sort catalog, and update README.md
+///   site      Generate the static searchable web directory (`docs/index.html`)
 ///   discover  Find high-star Blood repos on GitHub not yet in the catalog
 ///   stats     Print ecosystem summary statistics
 ///   top       Print the top starred Blood repositories
 @derive(cli.Command)
 pub struct Cli {
-    @cli.Command(positional: true, help: "Subcommand: render | check | sync | discover | stats | top", default: "stats")
+    @cli.Command(positional: true, help: "Subcommand: render | check | sync | submit | site | discover | stats | top", default: "stats")
     command: str
     @cli.Command(long: "catalog", short: "c", help: "Path to catalog JSON file", default: "data/catalog.json")
     catalog: str
     @cli.Command(long: "readme", short: "r", help: "Path to README.md output file", default: "README.md")
     readme: str
+    @cli.Command(long: "history", help: "Path to star history JSON file", default: "data/history.json")
+    history: str
+    @cli.Command(long: "slug", help: "GitHub owner/repo slug for `submit`", default: "")
+    slug: str
+    @cli.Command(long: "category", help: "Category id for `submit`", default: "")
+    category: str
+    @cli.Command(long: "description", help: "One-line project description for `submit`", default: "")
+    description: str
+    @cli.Command(long: "name", help: "Optional display name override for `submit`", default: "")
+    name: str
+    @cli.Command(long: "out", help: "Output HTML path for `site`", default: "docs/index.html")
+    out: str
     @cli.Command(long: "limit", short: "n", help: "Maximum items for `top` or `discover`", default: "25")
     limit: u64
     @cli.Command(long: "min-stars", help: "Minimum GitHub stars for `discover`", default: "10")
@@ -55,11 +69,38 @@ pub fn run_cli(args: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio, GitHub } {
             }
             "sync" => {
                 let cat = load_catalog(args.catalog)?
-                let updated = sync_catalog(mut cat)
+                let history = if std.sys.Fs.exists(args.history)? {
+                    load_history(args.history)?
+                } else {
+                    let baseline = snapshot_history(cat)
+                    save_history(args.history, baseline)?
+                    baseline
+                }
+                let updated = sync_catalog(mut cat, history)
                 save_catalog(args.catalog, cat)?
                 let md = render_readme(cat)
                 std.sys.write_text(args.readme, md)?
                 std.sys.Stdio.write_out("Synced $updated repositories and updated ${args.readme}\n")?
+                0
+            }
+            "submit" => {
+                let cat = load_catalog(args.catalog)?
+                let added = submit_repo(mut cat, Submission {
+                    slug: args.slug.clone(),
+                    category: args.category.clone(),
+                    description: args.description.clone(),
+                    name: args.name.clone(),
+                })?
+                save_catalog(args.catalog, cat)?
+                let md = render_readme(cat)
+                std.sys.write_text(args.readme, md)?
+                std.sys.Stdio.write_out("Added ${added.name} (${added.slug}, ★ ${format_number(added.stars)}) to ${added.category} and updated ${args.readme}\n")?
+                0
+            }
+            "site" => {
+                let cat = load_catalog(args.catalog)?
+                write_site(cat, args.out)?
+                std.sys.Stdio.write_out("Generated ${args.out} (${cat.repos.len()} projects)\n")?
                 0
             }
             "discover" => {
@@ -96,7 +137,7 @@ pub fn run_cli(args: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio, GitHub } {
                 0
             }
             other => {
-                std.sys.Stdio.eprintln("awesome: unknown command '$other' (expected: render, check, sync, discover, stats, top)")
+                std.sys.Stdio.eprintln("awesome: unknown command '$other' (expected: render, check, sync, submit, site, discover, stats, top)")
                 2
             }
         }
@@ -123,6 +164,22 @@ pub fn run_cli(args: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio, GitHub } {
         }
         GitHubError.NotFound { slug } => {
             std.sys.Stdio.eprintln("awesome: repository not found: $slug")
+            1
+        }
+        SubmitError.Duplicate { slug } => {
+            std.sys.Stdio.eprintln("awesome: repository already exists in catalog: $slug")
+            1
+        }
+        SubmitError.InvalidSlug { slug } => {
+            std.sys.Stdio.eprintln("awesome: invalid repository slug: '$slug' (expected owner/repo)")
+            1
+        }
+        SubmitError.UnknownCategory { category } => {
+            std.sys.Stdio.eprintln("awesome: unknown category: '$category'")
+            1
+        }
+        SubmitError.EmptyDescription => {
+            std.sys.Stdio.eprintln("awesome: description must not be empty")
             1
         }
     }

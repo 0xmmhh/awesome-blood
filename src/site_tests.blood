@@ -1,0 +1,179 @@
+/// Unit tests for the pure-Blood static web directory generator (`src/site.blood`).
+namespace awesome
+
+priv fn site_sample_catalog() -> Catalog {
+    Catalog {
+        updated_at: "2026-12-28",
+        blood_stars: 16692,
+        official: [
+            OfficialLink {
+                name: "Blood",
+                url: "https://github.com/anomalyco/blood",
+                description: "Official Blood compiler and standard library.",
+            },
+            OfficialLink {
+                name: "Blood Website",
+                url: "https://blood-lang.org",
+                description: "Official homepage.",
+            },
+        ],
+        categories: [
+            Category {
+                id: "graphics-media",
+                title: "Graphics & Media",
+                description: "Film studios and renderers.",
+            },
+            Category {
+                id: "tui-cli",
+                title: "TUI & CLI",
+                description: "Terminal tools.",
+            },
+            Category {
+                id: "empty-cat",
+                title: "Empty Category",
+                description: "Should not appear as a filter pill.",
+            },
+        ],
+        repos: [
+            Repo {
+                name: "batatui",
+                slug: "orhun/batatui",
+                category: "tui-cli",
+                description: "A Blood library for building terminal user interfaces.",
+                stars: 101,
+                homepage: "",
+                license: "MIT",
+                archived: true,
+            },
+            Repo {
+                name: "bloodshot",
+                slug: "anomalyco/bloodshot",
+                category: "graphics-media",
+                description: "Code-first film studio written in Blood.",
+                stars: 4679,
+                homepage: "https://bloodshot.dev",
+                license: "Apache-2.0",
+                archived: false,
+            },
+        ],
+    }
+}
+
+test "site: escape_html escapes all five HTML special characters" {
+    assert escape_html("") == ""
+    assert escape_html("Awesome Blood 100%") == "Awesome Blood 100%"
+    assert escape_html("a & b") == "a &amp; b"
+    assert escape_html("<tag>") == "&lt;tag&gt;"
+    assert escape_html("\"quoted\" & 'single'") == "&quot;quoted&quot; &amp; &#39;single&#39;"
+    assert escape_html("<script>alert(\"x'&y\")</script>") == "&lt;script&gt;alert(&quot;x&#39;&amp;y&quot;)&lt;/script&gt;"
+    assert escape_html("★ 4,679 — café") == "★ 4,679 — café"
+}
+
+test "site: render_site generates complete HTML with stats, pills, cards, search, and badge" {
+    let html = render_site(site_sample_catalog())
+
+    assert html.starts_with("<!DOCTYPE html>\n")
+    assert html.contains("<html lang=\"en\">")
+    assert html.contains("</html>")
+
+    // Hero title, stats, and CTAs
+    assert html.contains("<h1>Awesome Blood</h1>")
+    assert html.contains("16,692")
+    assert html.contains("4,780")
+    assert html.contains("2026-12-28")
+    assert html.contains("https://github.com/devswha/awesome-blood/issues/new?template=submit-project.yml")
+    assert html.contains("https://github.com/devswha/awesome-blood")
+    assert html.contains("Copy Mentioned Badge")
+    assert html.contains("[![Mentioned in Awesome Blood](https://awesome.re/mentioned-badge.svg)](https://github.com/devswha/awesome-blood)")
+
+    // Official strip
+    assert html.contains("https://blood-lang.org")
+
+    // Controls: search, sort, non-empty category pills only
+    assert html.contains("id=\"search-input\"")
+    assert html.contains("data-sort=\"stars\"")
+    assert html.contains("data-sort=\"name\"")
+    assert html.contains("data-cat=\"all\"")
+    assert html.contains("data-cat=\"graphics-media\"")
+    assert html.contains("data-cat=\"tui-cli\"")
+    assert !html.contains("data-cat=\"empty-cat\"")
+
+    // Project cards & attributes
+    assert html.contains("data-category=\"graphics-media\"")
+    assert html.contains("data-stars=\"4679\"")
+    assert html.contains("data-name=\"bloodshot\"")
+    assert html.contains("★ 4,679")
+    assert html.contains("https://github.com/anomalyco/bloodshot")
+    assert html.contains("https://bloodshot.dev")
+    assert html.contains("Apache-2.0")
+    assert html.contains("Archived")
+    assert html.contains("orhun/batatui")
+
+    // Footer
+    assert html.contains("CC0-1.0")
+    assert html.contains("blood run -- site")
+
+    // Cards are ordered by stars descending even when catalog repos were unsorted
+    let pos_bloodshot = html.find("data-name=\"bloodshot\"")?
+    let pos_batatui = html.find("data-name=\"batatui\"")?
+    assert pos_bloodshot < pos_batatui
+}
+
+test "site: render_site escapes untrusted HTML and blocks non-http homepage URLs" {
+    let cat = Catalog {
+        updated_at: "2026-12-28<img src=x>",
+        blood_stars: 500,
+        official: [
+            OfficialLink {
+                name: "Bad<Script>",
+                url: "javascript:alert(1)",
+                description: "Should be skipped.",
+            },
+        ],
+        categories: [
+            Category {
+                id: "cat&1",
+                title: "A & <B>",
+                description: "Desc.",
+            },
+        ],
+        repos: [
+            Repo {
+                name: "x<script>alert('1')</script>",
+                slug: "owner/repo\"&1",
+                category: "cat&1",
+                description: "Uses <svg> & \"quotes\" and 'apostrophes'.",
+                stars: 42,
+                homepage: "javascript:alert(2)",
+                license: "MIT<>&",
+                archived: false,
+            },
+        ],
+    }
+
+    let html = render_site(cat)
+    assert !html.contains("<script>alert('1')</script>")
+    assert !html.contains("<img src=x>")
+    assert !html.contains("href=\"javascript:")
+    assert html.contains("x&lt;script&gt;alert(&#39;1&#39;)&lt;/script&gt;")
+    assert html.contains("A &amp; &lt;B&gt;")
+    assert html.contains("Uses &lt;svg&gt; &amp; &quot;quotes&quot; and &#39;apostrophes&#39;.")
+    assert html.contains("MIT&lt;&gt;&amp;")
+    assert html.contains("2026-12-28&lt;img src=x&gt;")
+}
+
+test "site: write_site roundtrips cleanly in MemFs with nested and root paths" {
+    let cat = site_sample_catalog()
+    let expected = render_site(cat)
+    provide { std.sys.MemFs } {
+        write_site(cat, "docs/index.html")?
+        assert std.sys.Fs.exists("docs/index.html")?
+        let written = std.sys.Fs.read_text("docs/index.html")?
+        assert written == expected
+
+        write_site(cat, "index.html")?
+        assert std.sys.Fs.exists("index.html")?
+        let root_written = std.sys.Fs.read_text("index.html")?
+        assert root_written == expected
+    }
+}

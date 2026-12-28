@@ -12,6 +12,15 @@ pub struct Repo {
     pub homepage: str = ""
     pub license: str = ""
     pub archived: bool = false
+    pub toolchain: str = ""
+    pub stars_delta: i64 = 0
+}
+
+/// Point-in-time snapshot of repository star counts for computing rising star deltas.
+@derive(std.Json, Eq, Show)
+pub struct StarHistory {
+    pub updated_at: str
+    pub stars: Map<str, u64>
 }
 
 /// A top-level category in the Awesome Blood list.
@@ -162,6 +171,123 @@ pub fn top_repos(cat: Catalog, limit: u64) -> Vec<Repo> {
     items.sort_by { a, b => compare_repos_by_stars(a, b) }
     let n = std.num.min(items.len(), limit)
     items.slice(0, n)
+}
+
+/// Compares two repos by star gain descending, tie-broken by stars descending then lowercase slug.
+pub fn compare_repos_by_delta(a: Repo, b: Repo) -> Ordering {
+    if a.stars_delta > b.stars_delta {
+        Ordering.Less
+    } else if a.stars_delta < b.stars_delta {
+        Ordering.Greater
+    } else {
+        compare_repos_by_stars(a, b)
+    }
+}
+
+/// Returns the top `limit` rising non-archived repositories (`stars_delta > 0`).
+pub fn rising_repos(cat: Catalog, limit: u64) -> Vec<Repo> {
+    let items: Vec<Repo> = []
+    for r in cat.repos {
+        if !r.archived && r.stars_delta > 0 {
+            items.push(r.clone())
+        }
+    }
+    items.sort_by { a, b => compare_repos_by_delta(a, b) }
+    let n = std.num.min(items.len(), limit)
+    items.slice(0, n)
+}
+
+/// Extracts a pinned toolchain version (e.g. `"0.0.25"`) from a `package.blood` or `workspace.blood` manifest.
+/// Returns `""` if no `toolchain:` pin is found.
+pub fn parse_toolchain_pin(manifest_text: str) -> str {
+    let lines = manifest_text.lines()
+    for line in lines {
+        let trimmed = line.trim()
+        if trimmed.is_empty() || trimmed.starts_with("//") {
+            continue
+        }
+        let key_idx: Option<u64> = try {
+            Option.Some(trimmed.find("toolchain:")?)
+        } catch {
+            NotFound => .None
+        }
+        let .Some(idx) = key_idx else { continue }
+        let before = trimmed[0..idx]
+        if before.contains("//") {
+            continue
+        }
+        if idx > 0 {
+            let prev_b = trimmed.byte(idx - 1)
+            let boundary = prev_b == ' ' || prev_b == '\t' || prev_b == '{' || prev_b == ','
+            if !boundary {
+                continue
+            }
+        }
+        let after_colon = idx + 10
+        let open_q: Option<u64> = try {
+            Option.Some(trimmed.find_from("\"", after_colon)?)
+        } catch {
+            NotFound => .None
+        }
+        let .Some(start_q) = open_q else { continue }
+        let only_ws = for j in after_colon..start_q {
+            let b = trimmed.byte(j)
+            if b != ' ' && b != '\t' {
+                break false
+            }
+        } else {
+            true
+        }
+        if !only_ws {
+            continue
+        }
+        let close_q: Option<u64> = try {
+            Option.Some(trimmed.find_from("\"", start_q + 1)?)
+        } catch {
+            NotFound => .None
+        }
+        let .Some(end_q) = close_q else { continue }
+        let val = trimmed[start_q + 1..end_q].trim()
+        if !val.is_empty() {
+            return val
+        }
+    }
+    ""
+}
+
+/// Builds a `StarHistory` snapshot from a `Catalog`'s current star counts.
+pub fn snapshot_history(cat: Catalog) -> StarHistory {
+    let stars: Map<str, u64> = Map.new()
+    for r in cat.repos {
+        stars.insert(to_ascii_lower(r.slug), r.stars)
+    }
+    StarHistory {
+        updated_at: cat.updated_at.clone(),
+        stars: stars,
+    }
+}
+
+/// Loads a `StarHistory` from JSON on disk (or in-memory test FS).
+pub fn load_history(path: str) -> StarHistory needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let raw = std.sys.Fs.read_text(path)?
+    std.json.decode<StarHistory>(raw)?
+}
+
+/// Saves a `StarHistory` as pretty-printed JSON.
+pub fn save_history(path: str, h: StarHistory) needs { std.sys.Fs } fails { std.sys.IoError, std.json.Bad } {
+    let parent_dir: Option<str> = try {
+        Option.Some(std.path.parent(path)?)
+    } catch {
+        NotFound => .None
+    }
+    if parent_dir is .Some(dir) && !dir.is_empty() {
+        std.sys.Fs.make_dir_all(dir)?
+    }
+    let compact = std.json.encode<StarHistory>(h)
+    let pretty = std.json.format_pretty(compact)?
+    let out = pretty
+    out.push("\n")
+    std.sys.write_text(path, out)?
 }
 
 /// Loads a `Catalog` from JSON on disk (or in-memory test FS).

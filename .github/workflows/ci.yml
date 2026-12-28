@@ -29,3 +29,15 @@ jobs:
 
       - name: Validate catalog and README consistency
         run: blood run -- check
+
+      - name: Generate static site and verify docs/index.html is up to date
+        run: |
+          if git ls-files --error-unmatch docs/index.html >/dev/null 2>&1; then
+            blood run -- site
+            if ! git diff --exit-code -- docs/index.html; then
+              echo "::error::docs/index.html is out of date. Run 'blood run -- site' and commit the updated file."
+              exit 1
+            fi
+          else
+            blood run -- site
+          fi
