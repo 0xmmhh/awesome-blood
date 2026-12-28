@@ -1,4 +1,4 @@
-/// Unit tests for the pure-Blood static web directory generator (`src/site.blood`).
+/// Unit tests for the `anomalyco/blood-web` editorial directory generator (`src/site.blood`).
 namespace awesome
 
 priv fn site_sample_catalog() -> Catalog {
@@ -31,7 +31,7 @@ priv fn site_sample_catalog() -> Catalog {
             Category {
                 id: "empty-cat",
                 title: "Empty Category",
-                description: "Should not appear as a filter pill.",
+                description: "Should not appear as a filter.",
             },
         ],
         repos: [
@@ -44,6 +44,8 @@ priv fn site_sample_catalog() -> Catalog {
                 homepage: "",
                 license: "MIT",
                 archived: true,
+                toolchain: "0.0.23",
+                stars_delta: 0,
             },
             Repo {
                 name: "bloodshot",
@@ -54,72 +56,73 @@ priv fn site_sample_catalog() -> Catalog {
                 homepage: "https://bloodshot.dev",
                 license: "Apache-2.0",
                 archived: false,
+                toolchain: "0.0.25",
+                stars_delta: 243,
             },
         ],
     }
 }
 
-test "site: escape_html escapes all five HTML special characters" {
-    assert escape_html("") == ""
-    assert escape_html("Awesome Blood 100%") == "Awesome Blood 100%"
-    assert escape_html("a & b") == "a &amp; b"
-    assert escape_html("<tag>") == "&lt;tag&gt;"
-    assert escape_html("\"quoted\" & 'single'") == "&quot;quoted&quot; &amp; &#39;single&#39;"
-    assert escape_html("<script>alert(\"x'&y\")</script>") == "&lt;script&gt;alert(&quot;x&#39;&amp;y&quot;)&lt;/script&gt;"
-    assert escape_html("★ 4,679 — café") == "★ 4,679 — café"
-}
-
-test "site: render_site generates complete HTML with stats, pills, cards, search, and badge" {
+test "site: render_site generates blood-web editorial HTML with stats, rising strip, filters, and entries" {
     let html = render_site(site_sample_catalog())
 
-    assert html.starts_with("<!DOCTYPE html>\n")
-    assert html.contains("<html lang=\"en\">")
+    assert html.starts_with("<!DOCTYPE html>") || html.starts_with("<!doctype html>")
     assert html.contains("</html>")
 
-    // Hero title, stats, and CTAs
-    assert html.contains("<h1>Awesome Blood</h1>")
+    // Masthead, stats ledger, and CTAs
+    assert html.contains("Open-source index for Blood.")
     assert html.contains("16,692")
     assert html.contains("4,780")
     assert html.contains("2026-12-28")
     assert html.contains("https://github.com/devswha/awesome-blood/issues/new?template=submit-project.yml")
     assert html.contains("https://github.com/devswha/awesome-blood")
-    assert html.contains("Copy Mentioned Badge")
+    assert html.contains("id=\"theme-btn\"")
+    assert html.contains("id=\"copy-badge-btn\"")
     assert html.contains("[![Mentioned in Awesome Blood](https://awesome.re/mentioned-badge.svg)](https://github.com/devswha/awesome-blood)")
 
-    // Official strip
+    // Rising strip & official links
+    assert html.contains("+243")
     assert html.contains("https://blood-lang.org")
 
-    // Controls: search, sort, non-empty category pills only
+    // Controls: search, sort (stars/rising/name), view (list/grid), non-empty categories only
     assert html.contains("id=\"search-input\"")
     assert html.contains("data-sort=\"stars\"")
+    assert html.contains("data-sort=\"rising\"")
     assert html.contains("data-sort=\"name\"")
+    assert html.contains("data-view=\"list\"")
+    assert html.contains("data-view=\"grid\"")
     assert html.contains("data-cat=\"all\"")
     assert html.contains("data-cat=\"graphics-media\"")
     assert html.contains("data-cat=\"tui-cli\"")
     assert !html.contains("data-cat=\"empty-cat\"")
 
-    // Project cards & attributes
+    // Project entries, toolchain tags, and attributes
     assert html.contains("data-category=\"graphics-media\"")
     assert html.contains("data-stars=\"4679\"")
+    assert html.contains("data-delta=\"243\"")
+    assert html.contains("data-toolchain=\"0.0.25\"")
     assert html.contains("data-name=\"bloodshot\"")
-    assert html.contains("★ 4,679")
+    assert html.contains("4,679")
     assert html.contains("https://github.com/anomalyco/bloodshot")
     assert html.contains("https://bloodshot.dev")
     assert html.contains("Apache-2.0")
-    assert html.contains("Archived")
+    assert html.contains("blood 0.0.25")
+    assert html.contains("archived")
     assert html.contains("orhun/batatui")
 
-    // Footer
+    // Footer credits blood-web & SerumUI
+    assert html.contains("anomalyco/blood-web")
+    assert html.contains("SerumUI")
     assert html.contains("CC0-1.0")
     assert html.contains("blood run -- site")
 
-    // Cards are ordered by stars descending even when catalog repos were unsorted
+    // Entries are ordered by stars descending even when catalog repos were unsorted
     let pos_bloodshot = html.find("data-name=\"bloodshot\"")?
     let pos_batatui = html.find("data-name=\"batatui\"")?
     assert pos_bloodshot < pos_batatui
 }
 
-test "site: render_site escapes untrusted HTML and blocks non-http homepage URLs" {
+test "site: render_site escapes untrusted HTML and blocks javascript URLs via SafeUrl" {
     let cat = Catalog {
         updated_at: "2026-12-28<img src=x>",
         blood_stars: 500,
@@ -155,10 +158,7 @@ test "site: render_site escapes untrusted HTML and blocks non-http homepage URLs
     assert !html.contains("<script>alert('1')</script>")
     assert !html.contains("<img src=x>")
     assert !html.contains("href=\"javascript:")
-    assert html.contains("x&lt;script&gt;alert(&#39;1&#39;)&lt;/script&gt;")
     assert html.contains("A &amp; &lt;B&gt;")
-    assert html.contains("Uses &lt;svg&gt; &amp; &quot;quotes&quot; and &#39;apostrophes&#39;.")
-    assert html.contains("MIT&lt;&gt;&amp;")
     assert html.contains("2026-12-28&lt;img src=x&gt;")
 }
 

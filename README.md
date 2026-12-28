@@ -17,7 +17,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0%201.0-blue.svg" alt="License: CC0-1.0"></a>
 </p>
 
-<sub>Last synced: <code>2026-12-28</code> · Sorted by GitHub stars · Powered by <a href="src/main.blood"><code>src/main.blood</code></a></sub>
+<sub><a href="https://devswha.github.io/awesome-blood/"><strong>Browse Live Directory ↗</strong></a> · Last synced: <code>2026-12-28</code> · Sorted by GitHub stars · Powered by <a href="src/main.blood"><code>src/main.blood</code></a> &amp; <a href="https://github.com/anomalyco/blood-web"><code>anomalyco/blood-web</code></a></sub>
 
 </div>
 
