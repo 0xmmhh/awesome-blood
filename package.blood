@@ -2,5 +2,6 @@
 Package {
     name: "awesome"
     entry: "awesome.main"
+    src: "src"
     toolchain: "0.0.25"
 }
