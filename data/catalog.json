@@ -1287,6 +1287,16 @@
       "archived": false
     },
     {
+      "name": "SerumUI",
+      "slug": "rishabhx29/serumui",
+      "category": "ui-mobile",
+      "description": "Native copy-paste UI component library and agent-ready registry for Blood with 69 pkg/ui components and 6 palettes.",
+      "stars": 14,
+      "homepage": "https://serumui.pages.dev",
+      "license": "MIT",
+      "archived": false
+    },
+    {
       "name": "blood-patch-six",
       "slug": "zhabinskiy/blood-patch-six",
       "category": "games-physics",

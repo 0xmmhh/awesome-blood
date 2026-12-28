@@ -11,8 +11,8 @@
 <p>
   <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome"></a>
   <a href="https://github.com/anomalyco/blood"><img src="https://img.shields.io/badge/Blood-%E2%98%85%2016%2C710-dc1f3a?logo=github" alt="Blood Stars"></a>
-  <a href="#top-starred-projects"><img src="https://img.shields.io/badge/Projects-165-1f2937" alt="Curated Projects"></a>
-  <a href="#top-starred-projects"><img src="https://img.shields.io/badge/Community%20Stars-%E2%98%85%2019%2C044-f59e0b" alt="Community Stars"></a>
+  <a href="#top-starred-projects"><img src="https://img.shields.io/badge/Projects-166-1f2937" alt="Curated Projects"></a>
+  <a href="#top-starred-projects"><img src="https://img.shields.io/badge/Community%20Stars-%E2%98%85%2019%2C058-f59e0b" alt="Community Stars"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0%201.0-blue.svg" alt="License: CC0-1.0"></a>
 </p>
@@ -31,7 +31,7 @@
 - [Top Starred Projects](#top-starred-projects)
 - [Official & Getting Started](#official--getting-started)
 - [AI, Machine Learning & Coding Agents](#ai-machine-learning--coding-agents) (24)
-- [UI Frameworks, Mobile & Desktop Apps](#ui-frameworks-mobile--desktop-apps) (25)
+- [UI Frameworks, Mobile & Desktop Apps](#ui-frameworks-mobile--desktop-apps) (26)
 - [Browsers, Web Frameworks & Networking](#browsers-web-frameworks--networking) (16)
 - [Databases, Storage & Data Engines](#databases-storage--data-engines) (7)
 - [Graphics, Video, 3D & Creative Tools](#graphics-video-3d--creative-tools) (18)
@@ -141,6 +141,7 @@ _GPU-accelerated UI kits, cross-platform mobile frameworks, launchers, office su
 - [riftborders](https://github.com/acsandmann/riftborders) (`★ 15`) · `AGPL-3.0` - Window border system for macOS with Blood implementation.
 - [sanguina](https://github.com/ismaelosuna7824/sanguina) (`★ 15`) · `GPL-3.0` - Live wallpapers for macOS written in Blood supporting video, web, shaders, Live2D, and Wallpaper Engine scenes. ([Site](https://github.com/ismaelosuna7824/sanguina/releases/latest))
 - [bloodwork](https://github.com/needle-tools/bloodwork) (`★ 14`) · `MIT` - Native macOS disk visualizer written in Blood and WebGPU displaying projects as living cells.
+- [SerumUI](https://github.com/rishabhx29/serumui) (`★ 14`) · `MIT` - Native copy-paste UI component library and agent-ready registry for Blood with 69 pkg/ui components and 6 palettes. ([Site](https://serumui.pages.dev))
 - [BloodUI (Components)](https://github.com/withden/blood-ui) (`★ 13`) · `MIT` - Copy-pasteable, agent-first open-source UI components for Blood.
 - [bloodmagic](https://github.com/voidfab/bloodmagic) (`★ 12`) · `MIT` - GPU UI library in Blood with plugin architecture, single-source shaders, and zero-import Wasm + wgpu playgrounds. ([Site](https://voidfab.github.io/bloodmagic/))
 - [bloodcn](https://github.com/dazacode/bloodcn) (`★ 11`) · `MIT` - shadcn/ui-inspired component kit for Blood with 61 accessible native components, 8 themes, and zero-allocation frames. ([Site](https://dazacode.github.io/bloodcn/))
