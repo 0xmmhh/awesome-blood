@@ -275,7 +275,7 @@ _Terminal UI libraries, package managers, static analyzers, security scanners, g
 - [bloodfetch](https://github.com/mortezaom/bloodfetch) (`★ 10`) · `MIT` · `blood 0.0.25` - Minimal cross-platform system info tool for Windows, Linux, and macOS written in Blood.
 - [bh](https://github.com/maria-rcks/bh) (`★ 3`) · `MIT` · `blood 0.0.22` - Instant-startup GitHub CLI alternative written in Blood.
 - [bit](https://github.com/maria-rcks/bit) (`★ 3` · `+1`) · `GPL-2.0` · `blood 0.0.22` - Fast Git CLI implementation written in Blood.
-- [bloodfetch](https://github.com/0xmmhh/bloodfetch) (`★ 1`) · `MIT` - Terminal snapshot of a local Git repository (onefetch-style): HEAD, commits, contributors, files, language shares and 30-day activity beside a block logo, written in Blood.
+- [bloodfetch](https://github.com/0xmmhh/bloodfetch) (`★ 1`) · `MIT` - Terminal snapshot of a local Git repository, written in Blood.
 
 ## Libraries & Packages
 
